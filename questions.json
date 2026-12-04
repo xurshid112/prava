@@ -1,0 +1,47 @@
+[
+  {
+    "id": 1,
+    "category": "ALL",
+    "topic": "Yo'l belgilari",
+    "question": "Qizil doira ichidagi oq gorizontal chiziq belgisi nimani bildiradi?",
+    "answers": [
+      "Kirish taqiqlangan",
+      "To'xtash taqiqlangan",
+      "Bir tomonlama harakat",
+      "Yo'l bering"
+    ],
+    "correct": 0,
+    "explanation": "Bu belgi transport vositalarining kirishi taqiqlanganini bildiradi.",
+    "demo": true
+  },
+  {
+    "id": 2,
+    "category": "ALL",
+    "topic": "Svetofor",
+    "question": "Svetoforning qizil chirog'i yonganda haydovchi nima qilishi kerak?",
+    "answers": [
+      "Tezlikni oshirishi",
+      "To'xtash chizig'i oldida to'xtashi",
+      "Faqat signal berishi",
+      "Harakatni davom ettirishi"
+    ],
+    "correct": 1,
+    "explanation": "Qizil signal harakatlanishni taqiqlaydi. To'xtash joyi yo'l belgilari va chiziqlariga muvofiq tanlanadi.",
+    "demo": true
+  },
+  {
+    "id": 3,
+    "category": "A",
+    "topic": "Xavfsizlik",
+    "question": "Mototsikl boshqarayotganda himoya kaskasidan foydalanishning asosiy maqsadi nima?",
+    "answers": [
+      "Shamolni to'sish",
+      "Bosh jarohati xavfini kamaytirish",
+      "Yoqilg'ini tejash",
+      "Mototsikl tezligini oshirish"
+    ],
+    "correct": 1,
+    "explanation": "Himoya kaskasi yiqilish yoki to'qnashuvda bosh jarohati xavfini kamaytiradi.",
+    "demo": true
+  }
+]

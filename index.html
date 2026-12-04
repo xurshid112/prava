@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PRAVA YANGI</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --navy:#092B68; --blue:#145BDB; --yellow:#FFC928;
+    --bg:#F4F7FC; --card:#fff; --line:#E1E7F0; --text:#0f1b33; --muted:#6b7487;
+    --green:#1e9e57; --greenbg:#E2F7EA; --red:#d93a3a; --redbg:#FDECEC; --sel:#E8F0FF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:78px}
+  .wrap{max-width:560px;margin:0 auto;padding:16px}
+  .hidden{display:none!important}
+  h2{font-size:22px;margin-bottom:4px}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  .hero{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;border-radius:24px;padding:20px;position:relative;overflow:hidden}
+  .hero h1{font-size:23px;line-height:1.2}
+  .hero p{color:rgba(255,255,255,.75);margin-top:6px}
+  .hero .logo{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:900;font-size:24px;letter-spacing:-.5px}
+  .hero .logo span{font-size:36px}
+  .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,201,40,.15)}
+  .pro{display:flex;align-items:center;gap:12px;background:#FFF4D4;border:1px solid var(--yellow);border-radius:18px;padding:14px;margin-top:12px;cursor:pointer}
+  .pro b{color:#704900;display:block}
+  .pro small{color:#80621D}
+  .pro .chev{margin-left:auto;color:#9B6800;font-size:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .feat{background:var(--card);border-radius:20px;padding:14px;height:128px;display:flex;flex-direction:column;cursor:pointer;box-shadow:0 5px 14px rgba(9,43,104,.06);border:0;text-align:left;font:inherit;color:inherit}
+  .feat .ic{font-size:28px}
+  .feat b{margin-top:auto;font-size:16px}
+  .feat small{color:var(--muted);font-size:12px}
+  .sec{font-weight:700;font-size:18px;margin:20px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 14px;font-weight:600;color:var(--navy);cursor:pointer;font-size:14px}
+  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:10px;box-shadow:0 2px 8px rgba(9,43,104,.04)}
+  .row{display:flex;align-items:center;gap:12px}
+  .av{width:42px;height:42px;border-radius:50%;background:#E8F0FF;color:var(--blue);font-weight:800;display:grid;place-items:center;flex:none}
+  .row .t{flex:1;min-width:0}
+  .row .t b{display:block}
+  .row .t small{color:var(--muted)}
+  .clickable{cursor:pointer}
+  .sign{width:56px;height:56px;flex:none}
+  .grp{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#EEF2F9;color:var(--navy);margin-bottom:3px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .stat{background:#fff;border-radius:16px;padding:16px;text-align:center}
+  .stat .v{font-size:26px;font-weight:800}
+  .stat .l{color:var(--muted);font-size:13px}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:700;background:var(--blue);color:#fff;cursor:pointer;font-family:inherit}
+  .btn:disabled{background:#B9C6DE}
+  .btn.out{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+  .btn.y{background:var(--yellow);color:#3d2b00}
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+  nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--muted);cursor:pointer;font-family:inherit}
+  nav button i{font-style:normal;font-size:20px;width:56px;border-radius:99px;padding:2px 0}
+  nav button.on{color:var(--navy);font-weight:700}
+  nav button.on i{background:#DCE6FB}
+  /* test */
+  .qtop{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px}
+  .bar{height:8px;background:#DCE3EF;border-radius:10px;overflow:hidden;margin:8px 0 16px}
+  .bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+  .topic{color:var(--blue);font-weight:700;display:flex;align-items:center}
+  .star{margin-left:auto;background:none;border:0;font-size:26px;cursor:pointer;color:var(--yellow);line-height:1}
+  .qtext{font-size:20px;font-weight:700;margin:8px 0 16px;line-height:1.3}
+  .ans{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;font:inherit;color:inherit;cursor:pointer}
+  .ans .L{width:26px;height:26px;border-radius:50%;background:#E8EDF5;color:var(--navy);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+  .ans.sel{background:var(--sel);border-color:var(--blue)} .ans.sel .L{background:var(--blue);color:#fff}
+  .ans.ok{background:var(--greenbg);border-color:var(--green)} .ans.ok .L{background:var(--green);color:#fff}
+  .ans.bad{background:var(--redbg);border-color:var(--red)} .ans.bad .L{background:var(--red);color:#fff}
+  .expl{background:#EAF2FF;border-radius:12px;padding:12px;margin-bottom:14px}
+  .demo{font-size:11px;color:#d35400;margin-top:10px}
+  .timer{font-weight:700;color:var(--navy)}
+  .timer.low{color:var(--red)}
+  .result{text-align:center;padding:30px 10px}
+  .result .cup{font-size:72px}
+  .result .pct{font-size:46px;font-weight:900;color:var(--blue)}
+  .pass{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:99px;font-weight:700;font-size:13px}
+  .modal{position:fixed;inset:0;background:rgba(9,20,45,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+  .sheet{background:#fff;width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom))}
+  .sheet h3{margin-bottom:8px}
+  .sheet p{color:#3b4458;margin-bottom:16px}
+  .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2741;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:30;max-width:90%;text-align:center}
+  .toast.show{opacity:1}
+  ul.chk{list-style:none;margin:8px 0 18px}
+  ul.chk li{display:flex;gap:10px;padding:7px 0}
+  ul.chk li:before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:900}
+  .back{background:none;border:0;color:var(--blue);font-weight:700;font-size:15px;margin-bottom:10px;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ BOSH SAHIFA ============ -->
+  <section data-page="home">
+    <div class="hero">
+      <h1>Yo'l qoidalarini o'rganing</h1>
+      <p>Imtihonga ishonch bilan tayyorlaning!</p>
+      <div class="logo"><span>🚗</span>PRAVA YANGI</div>
+    </div>
+    <div class="pro" data-open="pro">
+      <span style="font-size:28px">👑</span>
+      <div><b id="proTitle">PRAVA YANGI PRO</b><small>Premium imkoniyatlarni ko'ring</small></div>
+      <span class="chev">›</span>
+    </div>
+    <div class="grid">
+      <button class="feat" data-act="quiz"><span class="ic">📝</span><b>Test ishlash</b><small>Bilimingizni sinang</small></button>
+      <button class="feat" data-act="exam"><span class="ic">🎓</span><b>Imtihon</b><small>20 ta savol · 25 daqiqa</small></button>
+      <button class="feat" data-go="signs"><span class="ic">🚦</span><b>Yo'l belgilari</b><small>Belgilarni o'rganing</small></button>
+      <button class="feat" data-go="cats"><span class="ic">🚙</span><b>Toifalar</b><small>Barcha toifalar</small></button>
+    </div>
+    <div class="sec">Tanlangan toifa</div>
+    <div class="chips" id="chips"></div>
+    <p style="margin-top:10px;color:var(--navy);font-weight:600" id="catNow"></p>
+  </section>
+
+  <!-- ============ TOIFALAR ============ -->
+  <section data-page="cats" class="hidden">
+    <h2>Haydovchilik toifalari</h2>
+    <p class="muted" style="margin-bottom:12px">O'zingizga kerakli toifani tanlang.</p>
+    <div id="catList"></div>
+    <p class="muted small" style="margin-top:8px">Eslatma: toifalar tarkibi va talablarini amaldagi rasmiy me'yorlar asosida yakuniy tekshirish lozim.</p>
+  </section>
+
+  <!-- ============ BELGILAR ============ -->
+  <section data-page="signs" class="hidden">
+    <h2>Yo'l belgilari</h2>
+    <p class="muted" style="margin-bottom:12px">Boshlang'ich katalog. Tasvirlar sxematik; rasmiy tasvir va izohlar tekshirilgan materiallar bilan kengaytiriladi.</p>
+    <div class="chips" id="grpChips" style="margin-bottom:12px"></div>
+    <div id="signList"></div>
+  </section>
+
+  <!-- ============ NATIJALAR ============ -->
+  <section data-page="stats" class="hidden">
+    <h2>Natijalar</h2>
+    <div class="stats">
+      <div class="stat"><div>✅</div><div class="v" id="sDone">0</div><div class="l">Topshiriqlar</div></div>
+      <div class="stat"><div>🏆</div><div class="v" id="sBest">0%</div><div class="l">Eng yaxshi</div></div>
+      <div class="stat"><div>❗</div><div class="v" id="sWrong">0</div><div class="l">Xato savollar</div></div>
+      <div class="stat"><div>⭐</div><div class="v" id="sFav">0</div><div class="l">Sevimlilar</div></div>
+    </div>
+    <button class="btn out" id="practiceWrong" style="margin-bottom:10px">Xato savollarni qayta ishlash</button>
+    <button class="btn out" id="practiceFav" style="margin-bottom:10px">Sevimli savollarni ishlash</button>
+    <div class="card" id="history"></div>
+    <button class="btn" style="background:none;color:var(--muted);font-weight:500;font-size:13px" id="resetBtn">Natijalarni tozalash</button>
+  </section>
+
+  <!-- ============ PRO ============ -->
+  <section data-page="pro" class="hidden">
+    <button class="back" data-go="home">← Orqaga</button>
+    <div class="hero">
+      <div style="font-size:40px">👑</div>
+      <h1 style="margin-top:8px">Bilimingizni keyingi bosqichga olib chiqing</h1>
+      <p>PRAVA YANGI PRO bilan imtihonga yanada puxta tayyorlaning.</p>
+    </div>
+    <div class="sec">PRO imkoniyatlari</div>
+    <ul class="chk">
+      <li>To'liq mavzuli testlar va kengaytirilgan savollar bazasi</li>
+      <li>Cheksiz imtihon mashqlari</li>
+      <li>Xatolar bo'yicha batafsil tushuntirish</li>
+      <li>Reklamasiz foydalanish</li>
+      <li>Sevimli va xato savollarni alohida mashq qilish</li>
+      <li>Kengaytirilgan statistika va o'sish tahlili</li>
+    </ul>
+    <div class="card">
+      <div class="row"><div class="t"><b>1 oylik obuna</b><small>Narx keyin belgilanadi</small></div><b>1 oy</b></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+      <div class="row"><div class="t"><b>Yillik obuna</b><small>Odatda tejamkorroq</small></div><b>1 yil</b></div>
+    </div>
+    <button class="btn y" id="proBtn">Tez orada</button>
+    <p class="muted small" style="margin-top:10px">To'lov hali ulanmagan: bu sahifa hech qanday pul yechmaydi. Tariflar belgilangach, to'lov Telegram orqali qo'shiladi.</p>
+  </section>
+
+  <!-- ============ TEST ============ -->
+  <section data-page="quiz" class="hidden">
+    <div class="qtop"><span id="qTitle"></span><span id="qCount"></span></div>
+    <div class="bar"><i id="qBar"></i></div>
+    <div class="topic"><span id="qTopic"></span><button class="star" id="qStar">☆</button></div>
+    <div class="qtext" id="qText"></div>
+    <div id="qAnswers"></div>
+    <div class="expl hidden" id="qExpl"></div>
+    <button class="btn" id="qBtn" disabled>Javobni tekshirish</button>
+    <div class="demo hidden" id="qDemo">Namuna savol — rasmiy imtihon savoli sifatida tasdiqlanmagan.</div>
+  </section>
+
+  <!-- ============ NATIJA ============ -->
+  <section data-page="result" class="hidden">
+    <div class="result">
+      <div class="cup" id="rCup">🏆</div>
+      <h2>Test yakunlandi!</h2>
+      <p style="font-size:19px" id="rScore"></p>
+      <div class="pct" id="rPct"></div>
+      <div class="pass hidden" id="rPass"></div>
+    </div>
+    <button class="btn out" id="rReview" style="margin-bottom:10px">Xatolarni qayta ishlash</button>
+    <button class="btn" data-go="home">Bosh sahifaga qaytish</button>
+  </section>
+</div>
+
+<nav id="nav">
+  <button data-go="home" class="on"><i>🏠</i>Bosh sahifa</button>
+  <button data-go="cats"><i>🚙</i>Toifalar</button>
+  <button data-go="signs"><i>🚦</i>Belgilar</button>
+  <button data-go="stats"><i>📊</i>Natijalar</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Telegram ---------- */
+const tg = window.Telegram && window.Telegram.WebApp;
+const inTG = !!(tg && tg.initData);
+if (tg){ tg.ready(); tg.expand(); try{ tg.setHeaderColor("#092B68"); tg.setBackgroundColor("#F4F7FC"); }catch(e){} }
+const haptic = (t="light") => { try{ tg.HapticFeedback.impactOccurred(t) }catch(e){} };
+const notify = t => { try{ tg.HapticFeedback.notificationOccurred(t) }catch(e){} };
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),2400); }
+function sheet(title, text, btns=[["Tushunarli",null]]){
+  const m = document.createElement("div"); m.className="modal";
+  m.innerHTML = `<div class="sheet"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
+  btns.forEach(([label,fn],i)=>{ const b=document.createElement("button"); b.className="btn"+(i?" out":""); b.style.marginTop=i?"8px":"0"; b.textContent=label;
+    b.onclick=()=>{ m.remove(); fn&&fn(); }; m.firstChild.append(b); });
+  m.onclick = e => { if(e.target===m) m.remove(); };
+  document.body.append(m);
+}
+
+/* ---------- Saqlash: Telegram CloudStorage (barcha qurilmalarda bir xil), aks holda localStorage ---------- */
+const KEY = "prava_state_v1";
+const cloudOK = inTG && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9");
+const store = {
+  get(){ return new Promise(res=>{
+    if (cloudOK) tg.CloudStorage.getItem(KEY,(err,v)=>res(err?null:v));
+    else { try{ res(localStorage.getItem(KEY)) }catch(e){ res(null) } }
+  });},
+  set(v){
+    if (cloudOK) tg.CloudStorage.setItem(KEY, v, ()=>{});   // limit: 4096 belgi — pastda tarix qisqartiriladi
+    else { try{ localStorage.setItem(KEY, v) }catch(e){} }
+  }
+};
+let S = {category:"B", completed:0, best:0, wrong:[], fav:[], hist:[]};
+function save(){ S.hist = S.hist.slice(-15); store.set(JSON.stringify(S)); }
+
+/* ---------- Ma'lumotlar ---------- */
+let QUESTIONS = [], SIGNS = [];
+async function loadJSON(file, fallbackId){
+  try{ const r = await fetch(file, {cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); }
+  catch(e){ return JSON.parse(document.getElementById(fallbackId).textContent); }
+}
+
+const CATS = [
+  ["A1","Moped va skuterlar","Yengil mototransport vositalari"],
+  ["A","Mototsikllar","Mototsikl va elektromototsikllar"],
+  ["B","Yengil avtomobillar","Ruxsat etilgan to'la vazni 3 500 kg gacha bo'lgan transport vositalari"],
+  ["C","Yuk avtomobillari","Yuk tashuvchi avtomobillar"],
+  ["D","Avtobuslar","Yo'lovchi tashish transporti"],
+  ["BE","Tirkamali B","B toifali transport vositasi va tirkama"],
+  ["CE","Tirkamali C","C toifali transport vositasi va tirkama"],
+  ["DE","Tirkamali D","D toifali transport vositasi va tirkama"],
+];
+const EXAM_N = 20, EXAM_MIN = 25, EXAM_MAX_ERR = 2;
+
+/* ---------- Navigatsiya ---------- */
+let page = "home";
+function go(p){
+  if (page==="quiz" && p!=="quiz" && p!=="result" && Q && !Q.finished){
+    return sheet("Testdan chiqasizmi?","Joriy natija saqlanmaydi.",[["Chiqish",()=>{ stopTimer(); Q=null; go(p); }],["Davom etish",null]]);
+  }
+  page = p; window.scrollTo(0,0);
+  $$("[data-page]").forEach(s=>s.classList.toggle("hidden", s.dataset.page!==p));
+  $$("nav button").forEach(b=>b.classList.toggle("on", b.dataset.go===p));
+  $("#nav").classList.toggle("hidden", p==="quiz"||p==="result"||p==="pro");
+  if (tg && tg.BackButton){ (p==="home") ? tg.BackButton.hide() : tg.BackButton.show(); }
+  if (p==="home") renderHome();
+  if (p==="stats") renderStats();
+}
+document.addEventListener("click", e=>{
+  const g = e.target.closest("[data-go]"); if (g){ haptic(); go(g.dataset.go); return; }
+  const o = e.target.closest("[data-open]"); if (o){ haptic(); go(o.dataset.open); return; }
+  const a = e.target.closest("[data-act]"); if (a){ haptic(); a.dataset.act==="exam" ? startExam() : startQuiz(); }
+});
+if (tg && tg.BackButton) tg.BackButton.onClick(()=> go("home"));
+
+/* ---------- Bosh sahifa ---------- */
+function renderHome(){
+  $("#chips").innerHTML = CATS.map(c=>`<button class="chip ${S.category===c[0]?"on":""}" data-cat="${c[0]}">${c[0]}</button>`).join("");
+  $$("#chips .chip").forEach(b=>b.onclick=()=>{ haptic(); S.category=b.dataset.cat; save(); renderHome(); });
+  $("#catNow").textContent = `Hozirgi tanlov: ${S.category} toifa · ${poolFor(S.category).length} ta savol`;
+}
+function renderCats(){
+  $("#catList").innerHTML = CATS.map(c=>`
+    <div class="card row clickable" data-c="${c[0]}"><div class="av">${c[0]}</div>
+      <div class="t"><b>${esc(c[1])}</b><small>${esc(c[2])}</small></div><span class="muted" style="font-size:22px">›</span></div>`).join("");
+  $$("#catList [data-c]").forEach(el=>el.onclick=()=>{ haptic(); S.category=el.dataset.c; save(); startQuiz(); });
+}
+
+/* ---------- Belgilar (sxematik SVG) ---------- */
+const SVG = {
+  no_entry:`<circle cx="50" cy="50" r="46" fill="#d7262e"/><rect x="18" y="41" width="64" height="18" fill="#fff"/>`,
+  stop:`<polygon points="30,4 70,4 96,30 96,70 70,96 30,96 4,70 4,30" fill="#d7262e" stroke="#fff" stroke-width="4"/><text x="50" y="60" font-size="27" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial">STOP</text>`,
+  children:`<polygon points="50,6 96,90 4,90" fill="#fff" stroke="#d7262e" stroke-width="9" stroke-linejoin="round"/><circle cx="42" cy="44" r="5"/><circle cx="60" cy="50" r="4"/><path d="M42 50 l-6 22 M42 50 l5 22 M42 54 l10 6 M60 55 l-4 17 M60 55 l4 17" stroke="#111" stroke-width="4" stroke-linecap="round"/>`,
+  crosswalk:`<rect x="4" y="4" width="92" height="92" rx="6" fill="#1f5fbf"/><polygon points="50,14 88,82 12,82" fill="#fff"/><circle cx="52" cy="40" r="5"/><path d="M51 47 l-4 16 l-7 12 M47 63 l8 12 M50 52 l-9 5 M51 52 l9 4" stroke="#111" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M22 86 h56" stroke="#fff" stroke-width="0"/>`,
+  parking:`<rect x="4" y="4" width="92" height="92" rx="6" fill="#1f5fbf"/><text x="50" y="76" font-size="68" font-weight="900" fill="#fff" text-anchor="middle" font-family="Arial">P</text>`,
+  curve:`<polygon points="50,6 96,90 4,90" fill="#fff" stroke="#d7262e" stroke-width="9" stroke-linejoin="round"/><path d="M42 80 v-14 q0 -10 10 -14 q10 -4 10 -14 v-4" stroke="#111" stroke-width="6" fill="none"/><polygon points="62,24 70,38 54,38" fill="#111"/>`,
+  no_overtake:`<circle cx="50" cy="50" r="46" fill="#fff" stroke="#d7262e" stroke-width="9"/><rect x="24" y="36" width="20" height="30" rx="4" fill="#d7262e"/><rect x="56" y="36" width="20" height="30" rx="4" fill="#111"/>`,
+  two_way:`<polygon points="50,6 96,90 4,90" fill="#fff" stroke="#d7262e" stroke-width="9" stroke-linejoin="round"/><path d="M40 82 v-30" stroke="#111" stroke-width="6"/><polygon points="40,40 48,54 32,54" fill="#111"/><path d="M60 46 v30" stroke="#111" stroke-width="6"/><polygon points="60,86 52,72 68,72" fill="#111"/>`,
+};
+const signImg = s => SVG[s.icon] ? `<svg class="sign" viewBox="0 0 100 100">${SVG[s.icon]}</svg>` : `<div class="sign" style="font-size:40px;display:grid;place-items:center">${esc(s.symbol)}</div>`;
+let grp = "Barchasi";
+function renderSigns(){
+  const groups = ["Barchasi", ...new Set(SIGNS.map(s=>s.group))];
+  $("#grpChips").innerHTML = groups.map(g=>`<button class="chip ${g===grp?"on":""}" data-g="${esc(g)}">${esc(g)}</button>`).join("");
+  $$("#grpChips .chip").forEach(b=>b.onclick=()=>{ haptic(); grp=b.dataset.g; renderSigns(); });
+  $("#signList").innerHTML = SIGNS.filter(s=>grp==="Barchasi"||s.group===grp).map(s=>`
+    <div class="card row">${signImg(s)}<div class="t"><span class="grp">${esc(s.group)}</span><b>${esc(s.name)}</b><small>${esc(s.description)}</small></div></div>`).join("");
+}
+
+/* ---------- Natijalar ---------- */
+function renderStats(){
+  $("#sDone").textContent = S.completed; $("#sBest").textContent = S.best+"%";
+  $("#sWrong").textContent = S.wrong.length; $("#sFav").textContent = S.fav.length;
+  $("#practiceWrong").disabled = !S.wrong.length; $("#practiceFav").disabled = !S.fav.length;
+  $("#practiceWrong").style.opacity = S.wrong.length?1:.5; $("#practiceFav").style.opacity = S.fav.length?1:.5;
+  $("#history").innerHTML = S.hist.length
+    ? "<b>Oxirgi natijalar</b>" + S.hist.slice().reverse().map(h=>`
+      <div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${h.e?"🎓":"📝"}</span>
+        <div class="t"><b style="font-size:14px">${h.e?"Imtihon":"Test"} · ${esc(h.c)}</b><small>${new Date(h.d).toLocaleDateString("ru-RU")}</small></div>
+        <b style="color:${h.p>=90?"var(--green)":h.p>=60?"var(--navy)":"var(--red)"}">${h.p}%</b></div>`).join("")
+    : '<p class="muted">Testlarni bajarganingizdan keyin natijalaringiz shu yerda ko\'rinadi.</p>';
+}
+$("#practiceWrong").onclick = ()=> startCustom(QUESTIONS.filter(q=>S.wrong.includes(q.id)), "Xatolar");
+$("#practiceFav").onclick = ()=> startCustom(QUESTIONS.filter(q=>S.fav.includes(q.id)), "Sevimlilar");
+$("#resetBtn").onclick = ()=> sheet("Natijalar tozalansinmi?","Statistika, xato va sevimli savollar o'chiriladi.",[
+  ["Tozalash",()=>{ S={...S,completed:0,best:0,wrong:[],fav:[],hist:[]}; save(); renderStats(); toast("Tozalandi"); }],["Bekor qilish",null]]);
+$("#proBtn").onclick = ()=> sheet("Hozircha namoyish rejimi","Obuna hali sotuvga chiqmagan va bu tugma pul yechmaydi. Tariflar belgilangach, to'lov Telegram orqali qo'shiladi.");
+
+/* ---------- Test mexanikasi ---------- */
+let Q = null, timerId = null;
+const poolFor = c => QUESTIONS.filter(q=>q.category===c||q.category==="ALL");
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.random()*(i+1)|0; [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+function startQuiz(){
+  const pool = poolFor(S.category);
+  if (!pool.length) return sheet("Savollar tayyorlanmoqda", `${S.category} toifa uchun savollar bazasi hali tayyorlanmoqda.`);
+  runQuiz(shuffle(pool), {title:`Test · ${S.category}`});
+}
+function startExam(){
+  const pool = poolFor(S.category);
+  if (pool.length < EXAM_N) return sheet("Imtihon bazasi tayyorlanmoqda",
+    `Hozir ${S.category} toifa uchun ${pool.length} ta namuna savol bor. ${EXAM_N} ta takrorlanmaydigan savol tayyor bo'lgach imtihon rejimi yoqiladi.`);
+  runQuiz(shuffle(pool).slice(0,EXAM_N), {title:`Imtihon · ${S.category}`, exam:true});
+}
+function startCustom(list, name){
+  if (!list.length) return toast("Savollar yo'q");
+  runQuiz(shuffle(list), {title:name, practice:true});
+}
+function runQuiz(list, opt){
+  Q = {list, i:0, score:0, sel:null, checked:false, wrongNow:[], finished:false, ...opt};
+  go("quiz"); renderQ();
+  if (opt.exam){ Q.end = Date.now()+EXAM_MIN*60000; tick(); timerId = setInterval(tick,1000); }
+}
+function stopTimer(){ clearInterval(timerId); timerId=null; }
+function tick(){
+  const left = Math.max(0, Q.end-Date.now()), m=Math.floor(left/60000), s=Math.floor(left/1000)%60;
+  const el = $("#qTitle"); el.innerHTML = `${esc(Q.title)} · <span class="timer ${left<120000?"low":""}">⏱ ${m}:${String(s).padStart(2,"0")}</span>`;
+  if (!left){ stopTimer(); toast("Vaqt tugadi"); finish(); }
+}
+function renderQ(){
+  const q = Q.list[Q.i], n = Q.list.length;
+  if (!Q.exam) $("#qTitle").textContent = Q.title;
+  $("#qCount").textContent = `Savol ${Q.i+1} / ${n}`;
+  $("#qBar").style.width = ((Q.i+1)/n*100)+"%";
+  $("#qTopic").textContent = q.topic;
+  $("#qStar").textContent = S.fav.includes(q.id) ? "★" : "☆";
+  $("#qText").textContent = q.question;
+  $("#qAnswers").innerHTML = q.answers.map((a,i)=>`<button class="ans" data-i="${i}"><span class="L">${String.fromCharCode(65+i)}</span><span>${esc(a)}</span></button>`).join("");
+  $$("#qAnswers .ans").forEach(b=>b.onclick=()=>{ if(Q.checked) return; haptic(); Q.sel=+b.dataset.i;
+    $$("#qAnswers .ans").forEach(x=>x.classList.toggle("sel", x===b)); $("#qBtn").disabled=false; });
+  $("#qExpl").classList.add("hidden");
+  $("#qDemo").classList.toggle("hidden", !q.demo);
+  $("#qBtn").disabled = true; $("#qBtn").textContent = "Javobni tekshirish";
+  window.scrollTo(0,0);
+}
+$("#qStar").onclick = ()=>{
+  const id = Q.list[Q.i].id; haptic();
+  S.fav = S.fav.includes(id) ? S.fav.filter(x=>x!==id) : [...S.fav, id];
+  $("#qStar").textContent = S.fav.includes(id) ? "★" : "☆"; save();
+  toast(S.fav.includes(id) ? "Sevimlilarga qo'shildi" : "Sevimlilardan olindi");
+};
+$("#qBtn").onclick = ()=>{
+  const q = Q.list[Q.i], last = Q.i+1 >= Q.list.length;
+  if (!Q.checked){
+    Q.checked = true;
+    const ok = Q.sel === q.correct;
+    $$("#qAnswers .ans").forEach((b,i)=>{ b.classList.remove("sel"); if(i===q.correct) b.classList.add("ok"); else if(i===Q.sel) b.classList.add("bad"); });
+    if (ok){ Q.score++; notify("success"); if (Q.practice) S.wrong = S.wrong.filter(x=>x!==q.id); }
+    else { notify("error"); Q.wrongNow.push(q.id); if(!S.wrong.includes(q.id)) S.wrong.push(q.id); }
+    save();
+    $("#qExpl").innerHTML = `<b>${ok?"✅ To'g'ri!":"❌ Noto'g'ri."}</b> ${esc(q.explanation)}`;
+    $("#qExpl").classList.remove("hidden");
+    $("#qBtn").textContent = last ? "Natijani ko'rish" : "Keyingi savol";
+    // Imtihonda xato chegarasidan oshsa — tugatiladi
+    if (Q.exam && Q.wrongNow.length > EXAM_MAX_ERR){ $("#qBtn").textContent = "Natijani ko'rish"; Q.forceEnd = true; }
+  } else {
+    if (last || Q.forceEnd) finish(); else { Q.i++; Q.sel=null; Q.checked=false; renderQ(); }
+  }
+};
+function finish(){
+  stopTimer(); Q.finished = true;
+  const total = Q.list.length, pct = Math.round(Q.score*100/total);
+  if (!Q.practice){
+    S.completed++; S.best = Math.max(S.best, pct);
+    S.hist.push({d:Date.now(), c:S.category, p:pct, e:!!Q.exam});
+  }
+  save();
+  $("#rScore").textContent = Q.forceEnd
+    ? `${Q.i+1} ta savoldan ${Q.wrongNow.length} ta xato — imtihon to'xtatildi`
+    : `${Q.score} / ${total} ta to'g'ri javob`;
+  $("#rPct").textContent = pct+"%";
+  $("#rCup").textContent = pct>=90?"🏆":pct>=60?"👍":"📚";
+  const pass = $("#rPass");
+  if (Q.exam){
+    const ok = Q.wrongNow.length <= EXAM_MAX_ERR && Q.i+1 >= total;
+    pass.classList.remove("hidden");
+    pass.textContent = ok ? "Imtihondan o'tdingiz" : "Imtihondan o'tmadingiz";
+    pass.style.background = ok ? "var(--greenbg)" : "var(--redbg)"; pass.style.color = ok ? "var(--green)" : "var(--red)";
+  } else pass.classList.add("hidden");
+  $("#rReview").classList.toggle("hidden", !Q.wrongNow.length);
+  const wrongList = Q.wrongNow.slice();
+  $("#rReview").onclick = ()=> startCustom(QUESTIONS.filter(q=>wrongList.includes(q.id)), "Xatolar");
+  notify(pct>=60?"success":"warning");
+  go("result");
+}
+
+/* ---------- Boshlash ---------- */
+async function boot(){
+  [QUESTIONS, SIGNS] = await Promise.all([loadJSON("questions.json","fbQ"), loadJSON("signs.json","fbS")]);
+  try{ const raw = await store.get(); if (raw) S = {...S, ...JSON.parse(raw)}; }catch(e){}
+  renderCats(); renderSigns(); go("home");
+}
+document.readyState==="loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
+</script>
+<!-- Zaxira nusxa: questions.json / signs.json o'qilmasa (masalan, fayl to'g'ridan-to'g'ri ochilganda) shu ishlatiladi -->
+<script type="application/json" id="fbQ">[{"id": 1, "category": "ALL", "topic": "Yo'l belgilari", "question": "Qizil doira ichidagi oq gorizontal chiziq belgisi nimani bildiradi?", "answers": ["Kirish taqiqlangan", "To'xtash taqiqlangan", "Bir tomonlama harakat", "Yo'l bering"], "correct": 0, "explanation": "Bu belgi transport vositalarining kirishi taqiqlanganini bildiradi.", "demo": true}, {"id": 2, "category": "ALL", "topic": "Svetofor", "question": "Svetoforning qizil chirog'i yonganda haydovchi nima qilishi kerak?", "answers": ["Tezlikni oshirishi", "To'xtash chizig'i oldida to'xtashi", "Faqat signal berishi", "Harakatni davom ettirishi"], "correct": 1, "explanation": "Qizil signal harakatlanishni taqiqlaydi. To'xtash joyi yo'l belgilari va chiziqlariga muvofiq tanlanadi.", "demo": true}, {"id": 3, "category": "A", "topic": "Xavfsizlik", "question": "Mototsikl boshqarayotganda himoya kaskasidan foydalanishning asosiy maqsadi nima?", "answers": ["Shamolni to'sish", "Bosh jarohati xavfini kamaytirish", "Yoqilg'ini tejash", "Mototsikl tezligini oshirish"], "correct": 1, "explanation": "Himoya kaskasi yiqilish yoki to'qnashuvda bosh jarohati xavfini kamaytiradi.", "demo": true}]</script>
+<script type="application/json" id="fbS">[{"id": "s1", "symbol": "⛔", "name": "Kirish taqiqlangan", "group": "Taqiqlovchi", "description": "Ushbu yo'nalishda transport vositalarining kirishi taqiqlanadi.", "icon": "no_entry"}, {"id": "s2", "symbol": "🛑", "name": "STOP — to'xtamasdan o'tish taqiqlangan", "group": "Imtiyoz", "description": "Haydovchi belgi oldida to'liq to'xtashi va yo'l berishi kerak.", "icon": "stop"}, {"id": "s3", "symbol": "🚸", "name": "Bolalar", "group": "Ogohlantiruvchi", "description": "Bolalar paydo bo'lishi mumkin bo'lgan yo'l qismi haqida ogohlantiradi.", "icon": "children"}, {"id": "s4", "symbol": "🚶", "name": "Piyodalar o'tish joyi", "group": "Axborot-ko'rsatkich", "description": "Piyodalar o'tish joyini bildiradi.", "icon": "crosswalk"}, {"id": "s5", "symbol": "🅿️", "name": "Avtoturargoh", "group": "Axborot-ko'rsatkich", "description": "Transport vositalarini to'xtab turish joyini bildiradi.", "icon": "parking"}, {"id": "s6", "symbol": "⚠️", "name": "Xavfli burilish", "group": "Ogohlantiruvchi", "description": "Oldinda yo'lning xavfli burilishi borligini bildiradi.", "icon": "curve"}, {"id": "s7", "symbol": "🚫", "name": "Quvib o'tish taqiqlangan", "group": "Taqiqlovchi", "description": "Belgi amal qiladigan hududda quvib o'tish taqiqlanadi.", "icon": "no_overtake"}, {"id": "s8", "symbol": "↔️", "name": "Ikki tomonlama harakat", "group": "Ogohlantiruvchi", "description": "Oldinda ikki tomonlama harakatlanish yo'li borligini bildiradi.", "icon": "two_way"}]</script>
+</body>
+</html>

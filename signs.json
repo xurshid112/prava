@@ -1,0 +1,66 @@
+[
+  {
+    "id": "s1",
+    "symbol": "⛔",
+    "name": "Kirish taqiqlangan",
+    "group": "Taqiqlovchi",
+    "description": "Ushbu yo'nalishda transport vositalarining kirishi taqiqlanadi.",
+    "icon": "no_entry"
+  },
+  {
+    "id": "s2",
+    "symbol": "🛑",
+    "name": "STOP — to'xtamasdan o'tish taqiqlangan",
+    "group": "Imtiyoz",
+    "description": "Haydovchi belgi oldida to'liq to'xtashi va yo'l berishi kerak.",
+    "icon": "stop"
+  },
+  {
+    "id": "s3",
+    "symbol": "🚸",
+    "name": "Bolalar",
+    "group": "Ogohlantiruvchi",
+    "description": "Bolalar paydo bo'lishi mumkin bo'lgan yo'l qismi haqida ogohlantiradi.",
+    "icon": "children"
+  },
+  {
+    "id": "s4",
+    "symbol": "🚶",
+    "name": "Piyodalar o'tish joyi",
+    "group": "Axborot-ko'rsatkich",
+    "description": "Piyodalar o'tish joyini bildiradi.",
+    "icon": "crosswalk"
+  },
+  {
+    "id": "s5",
+    "symbol": "🅿️",
+    "name": "Avtoturargoh",
+    "group": "Axborot-ko'rsatkich",
+    "description": "Transport vositalarini to'xtab turish joyini bildiradi.",
+    "icon": "parking"
+  },
+  {
+    "id": "s6",
+    "symbol": "⚠️",
+    "name": "Xavfli burilish",
+    "group": "Ogohlantiruvchi",
+    "description": "Oldinda yo'lning xavfli burilishi borligini bildiradi.",
+    "icon": "curve"
+  },
+  {
+    "id": "s7",
+    "symbol": "🚫",
+    "name": "Quvib o'tish taqiqlangan",
+    "group": "Taqiqlovchi",
+    "description": "Belgi amal qiladigan hududda quvib o'tish taqiqlanadi.",
+    "icon": "no_overtake"
+  },
+  {
+    "id": "s8",
+    "symbol": "↔️",
+    "name": "Ikki tomonlama harakat",
+    "group": "Ogohlantiruvchi",
+    "description": "Oldinda ikki tomonlama harakatlanish yo'li borligini bildiradi.",
+    "icon": "two_way"
+  }
+]

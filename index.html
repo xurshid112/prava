@@ -159,13 +159,18 @@
       <button class="feat" data-go="signs"><span class="ic">🚦</span><b>Yo'l belgilari</b><small>Belgilarni o'rganing</small></button>
       <button class="feat" data-act="wrong"><span class="ic">❗</span><b>Xatolarim</b><small id="wrongCnt">Xato savollarni qayta ishlash</small></button>
     </div>
-    <div class="sec">Mavzular</div>
-    <div id="topicList"></div>
     <p class="muted small" style="margin-top:6px" id="catNow"></p>
   </section>
 
 
   <!-- ============ BELGILAR ============ -->
+  <!-- ============ MAVZULAR ============ -->
+  <section data-page="topics" class="hidden">
+    <h2>Mavzular</h2>
+    <p class="muted" style="margin-bottom:12px">Mavzuni tanlang — faqat shu mavzu savollari bo'yicha test boshlanadi.</p>
+    <div id="topicList"></div>
+  </section>
+
   <section data-page="signs" class="hidden">
     <h2>Yo'l belgilari</h2>
     <p class="muted" style="margin-bottom:12px">Boshlang'ich katalog. Tasvirlar sxematik; rasmiy tasvir va izohlar tekshirilgan materiallar bilan kengaytiriladi.</p>
@@ -247,7 +252,7 @@
 
 <nav id="nav">
   <button data-go="home" class="on"><i>🏠</i>Bosh sahifa</button>
-  <button data-go="signs"><i>🚦</i>Belgilar</button>
+  <button data-go="topics"><i>📚</i>Mavzular</button>
   <button data-go="stats"><i>📊</i>Natijalar</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -323,6 +328,7 @@ function go(p){
   if (tg && tg.BackButton){ (p==="home") ? tg.BackButton.hide() : tg.BackButton.show(); }
   if (p==="home") renderHome();
   if (p==="stats") renderStats();
+  if (p==="topics") renderTopics();
 }
 document.addEventListener("click", e=>{
   const g = e.target.closest("[data-go]"); if (g){ haptic(); go(g.dataset.go); return; }
@@ -347,7 +353,6 @@ function renderTopics(){
   $$("#topicList [data-topic]").forEach(el=>el.onclick=()=>{ haptic(); runQuiz(shuffle(topics[el.dataset.topic]), {title:el.dataset.topic}); });
 }
 function renderHome(){
-  renderTopics();
   $("#catNow").textContent = `Bazada jami ${QUESTIONS.length} ta savol`;
   $("#wrongCnt").textContent = S.wrong.length ? `${S.wrong.length} ta savol` : "Hozircha xato yo'q";
 }

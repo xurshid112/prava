@@ -73,6 +73,8 @@
   /* Savol rasmi + PRAVA YANGI suv belgisi (rasm foni ikkala rejimda ham oq) */
   .qimg{position:relative;background:#fff;border-radius:22px;padding:26px 16px 30px;margin:4px 0 18px;display:grid;place-items:center;overflow:hidden;box-shadow:var(--shadow);user-select:none;-webkit-user-select:none}
   .qimg svg{width:62%;max-width:230px;height:auto;position:relative;z-index:1}
+  .qimg.wide{padding:14px 8px 26px}
+  .qimg.wide svg{width:100%;max-width:440px}
   .wm{position:absolute;right:12px;bottom:8px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#97a1b4;letter-spacing:.3px;z-index:2}
   .wm i{font-style:normal;width:18px;height:18px;border-radius:5px;background:#092B68;color:#FFC928;display:grid;place-items:center;font-size:10px;font-weight:900}
   .wm2{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}
@@ -529,7 +531,9 @@ function renderQ(){
   $("#qTopic").textContent = q.topic;
   $("#qStar").textContent = S.fav.includes(q.id) ? "★" : "☆";
   $("#qText").textContent = q.question;
-  const im = $("#qImg"); im.innerHTML = q.image ? bigSign(q.image) : ""; im.classList.toggle("hidden", !(q.image && SVG[q.image]));
+  const im = $("#qImg");
+  if (q.image_svg){ im.innerHTML = `<svg viewBox="${q.image_vb||"0 0 300 236"}">${q.image_svg}</svg><div class="wm2"><span>PRAVA YANGI</span></div><div class="wm"><i>P</i>PRAVA YANGI</div>`; im.classList.add("wide"); im.classList.remove("hidden"); }
+  else { im.innerHTML = q.image ? bigSign(q.image) : ""; im.classList.remove("wide"); im.classList.toggle("hidden", !(q.image && SVG[q.image])); }
   $("#qAnswers").innerHTML = q.answers.map((a,i)=>`<button class="ans" data-i="${i}"><span class="L" data-notr>F${i+1}</span><span>${esc(a)}</span><span class="mk"></span></button>`).join("");
   $$("#qAnswers .ans").forEach(b=>b.onclick=()=>{ if(Q.checked) return; haptic(); Q.sel=+b.dataset.i;
     $$("#qAnswers .ans").forEach(x=>x.classList.toggle("sel", x===b)); $("#qBtn").disabled=false; });

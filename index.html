@@ -582,6 +582,16 @@ $$("#langSeg button").forEach(b => b.onclick = () => { haptic(); S.lang = b.data
 
 /* ---------- Telegram orqali kirish ---------- */
 const BOT = "Pravayangibot";
+// Google Apps Script manzili (foydalanuvchilar jadvali). Bo'sh bo'lsa hech narsa yuborilmaydi.
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxkftiebA4xJ33MDrI2s1VRx7GyAWKyhpg-73gKeeaJc-2wuPqCy8MHcsGSLdiMAx5q/exec";
+function pingUsers(){
+  if (!SCRIPT_URL) return;
+  try{ if (sessionStorage.getItem("prava_ping")) return; sessionStorage.setItem("prava_ping","1"); }catch(e){}
+  let body = null;
+  if (inTG) body = {type:"app", initData: tg.initData};
+  else { try{ const raw = JSON.parse(localStorage.getItem("prava_user_raw")||"null"); if (raw) body = {type:"widget", data: raw}; }catch(e){} }
+  if (body) fetch(SCRIPT_URL, {method:"POST", mode:"no-cors", body: JSON.stringify(body)}).catch(()=>{});
+}
 function loadLoginWidget(){
   if ($("#tgWidget").childElementCount) return;
   const sc = document.createElement("script");
@@ -593,11 +603,12 @@ function loadLoginWidget(){
 }
 window.onTelegramAuth = user => {
   S.user = {id:user.id, first_name:user.first_name, last_name:user.last_name, username:user.username, photo_url:user.photo_url};
-  try{ localStorage.setItem("prava_user", JSON.stringify(S.user)); }catch(e){}
+  try{ localStorage.setItem("prava_user", JSON.stringify(S.user)); localStorage.setItem("prava_user_raw", JSON.stringify(user)); sessionStorage.removeItem("prava_ping"); }catch(e){}
+  pingUsers();
   save(); toast(`Xush kelibsiz, ${user.first_name}!`); go("home");
 };
 $("#logoutBtn").onclick = () => sheet("Chiqasizmi?", "Qayta kirish uchun yana Telegram orqali kirishingiz kerak bo'ladi.", [
-  ["Chiqish", ()=>{ try{ localStorage.removeItem("prava_user"); }catch(e){} S.user = null; save(); loadLoginWidget(); go("login"); }], ["Bekor qilish", null]]);
+  ["Chiqish", ()=>{ try{ localStorage.removeItem("prava_user"); localStorage.removeItem("prava_user_raw"); }catch(e){} S.user = null; save(); loadLoginWidget(); go("login"); }], ["Bekor qilish", null]]);
 
 $("#themeBtn").onclick = ()=>{
   haptic("medium");
@@ -678,7 +689,7 @@ async function boot(){
   if (inTG && tg.initDataUnsafe && tg.initDataUnsafe.user){ S.user = tg.initDataUnsafe.user; save(); }
   else { try{ const u = JSON.parse(localStorage.getItem("prava_user")||"null"); if (u) S.user = u; else S.user = null; }catch(e){ S.user = null; } }
   observe(); applyLang();
-  if (S.user) go("home"); else { loadLoginWidget(); go("login"); }
+  if (S.user){ go("home"); pingUsers(); } else { loadLoginWidget(); go("login"); }
 }
 document.readyState==="loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
 </script>

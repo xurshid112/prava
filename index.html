@@ -45,6 +45,13 @@
   .row .t small{color:var(--muted)}
   .clickable{cursor:pointer}
   .sign{width:56px;height:56px;flex:none}
+  /* Savol rasmi + PRAVA YANGI suv belgisi */
+  .qimg{position:relative;background:#fff;border-radius:20px;padding:26px 16px 30px;margin:4px 0 16px;display:grid;place-items:center;overflow:hidden;box-shadow:0 4px 14px rgba(9,43,104,.07);user-select:none;-webkit-user-select:none}
+  .qimg svg{width:62%;max-width:230px;height:auto;position:relative;z-index:1}
+  .wm{position:absolute;right:12px;bottom:8px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#97a1b4;letter-spacing:.3px;z-index:2}
+  .wm i{font-style:normal;width:18px;height:18px;border-radius:5px;background:var(--navy);color:var(--yellow);display:grid;place-items:center;font-size:10px;font-weight:900}
+  .wm2{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}
+  .wm2 span{transform:rotate(-28deg);font-size:38px;font-weight:900;color:rgba(9,43,104,.07);white-space:nowrap;letter-spacing:1px}
   .grp{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#EEF2F9;color:var(--navy);margin-bottom:3px}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
   .stat{background:#fff;border-radius:16px;padding:16px;text-align:center}
@@ -67,7 +74,7 @@
   .star{margin-left:auto;background:none;border:0;font-size:26px;cursor:pointer;color:var(--yellow);line-height:1}
   .qtext{font-size:20px;font-weight:700;margin:8px 0 16px;line-height:1.3}
   .ans{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;font:inherit;color:inherit;cursor:pointer}
-  .ans .L{width:26px;height:26px;border-radius:50%;background:#E8EDF5;color:var(--navy);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+  .ans .L{min-width:34px;height:30px;padding:0 6px;border-radius:9px;background:#E8EDF5;color:var(--navy);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
   .ans.sel{background:var(--sel);border-color:var(--blue)} .ans.sel .L{background:var(--blue);color:#fff}
   .ans.ok{background:var(--greenbg);border-color:var(--green)} .ans.ok .L{background:var(--green);color:#fff}
   .ans.bad{background:var(--redbg);border-color:var(--red)} .ans.bad .L{background:var(--red);color:#fff}
@@ -112,6 +119,8 @@
       <button class="feat" data-go="signs"><span class="ic">🚦</span><b>Yo'l belgilari</b><small>Belgilarni o'rganing</small></button>
       <button class="feat" data-go="cats"><span class="ic">🚙</span><b>Toifalar</b><small>Barcha toifalar</small></button>
     </div>
+    <div class="sec">Mavzular</div>
+    <div id="topicList"></div>
     <div class="sec">Tanlangan toifa</div>
     <div class="chips" id="chips"></div>
     <p style="margin-top:10px;color:var(--navy);font-weight:600" id="catNow"></p>
@@ -180,6 +189,7 @@
     <div class="bar"><i id="qBar"></i></div>
     <div class="topic"><span id="qTopic"></span><button class="star" id="qStar">☆</button></div>
     <div class="qtext" id="qText"></div>
+    <div class="qimg hidden" id="qImg"></div>
     <div id="qAnswers"></div>
     <div class="expl hidden" id="qExpl"></div>
     <button class="btn" id="qBtn" disabled>Javobni tekshirish</button>
@@ -285,7 +295,19 @@ document.addEventListener("click", e=>{
 if (tg && tg.BackButton) tg.BackButton.onClick(()=> go("home"));
 
 /* ---------- Bosh sahifa ---------- */
+const TOPIC_ICON = {"Ogohlantiruvchi belgilar":"⚠️","Taqiqlovchi belgilar":"⛔","Imtiyoz belgilari":"🔶","Buyuruvchi belgilar":"🔵","Axborot-ko'rsatkich belgilar":"ℹ️","Yo'l belgilari":"🚦","Svetofor":"🚥"};
+function renderTopics(){
+  const pool = poolFor(S.category), topics = {};
+  pool.forEach(q => (topics[q.topic] = topics[q.topic] || []).push(q));
+  const names = Object.keys(topics).sort((a,b)=>topics[b].length-topics[a].length);
+  $("#topicList").innerHTML = names.length ? names.map(t=>`
+    <div class="card row clickable" data-topic="${esc(t)}"><div class="av" style="font-size:20px">${TOPIC_ICON[t]||"📘"}</div>
+      <div class="t"><b>${esc(t)}</b><small>${topics[t].length} ta savol</small></div><span class="muted" style="font-size:22px">›</span></div>`).join("")
+    : '<p class="muted">Bu toifa uchun savollar hali yo\'q.</p>';
+  $$("#topicList [data-topic]").forEach(el=>el.onclick=()=>{ haptic(); runQuiz(shuffle(topics[el.dataset.topic]), {title:el.dataset.topic}); });
+}
 function renderHome(){
+  renderTopics();
   $("#chips").innerHTML = CATS.map(c=>`<button class="chip ${S.category===c[0]?"on":""}" data-cat="${c[0]}">${c[0]}</button>`).join("");
   $$("#chips .chip").forEach(b=>b.onclick=()=>{ haptic(); S.category=b.dataset.cat; save(); renderHome(); });
   $("#catNow").textContent = `Hozirgi tanlov: ${S.category} toifa · ${poolFor(S.category).length} ta savol`;
@@ -307,7 +329,11 @@ const SVG = {
   curve:`<polygon points="50,6 96,90 4,90" fill="#fff" stroke="#d7262e" stroke-width="9" stroke-linejoin="round"/><path d="M42 80 v-14 q0 -10 10 -14 q10 -4 10 -14 v-4" stroke="#111" stroke-width="6" fill="none"/><polygon points="62,24 70,38 54,38" fill="#111"/>`,
   no_overtake:`<circle cx="50" cy="50" r="46" fill="#fff" stroke="#d7262e" stroke-width="9"/><rect x="24" y="36" width="20" height="30" rx="4" fill="#d7262e"/><rect x="56" y="36" width="20" height="30" rx="4" fill="#111"/>`,
   two_way:`<polygon points="50,6 96,90 4,90" fill="#fff" stroke="#d7262e" stroke-width="9" stroke-linejoin="round"/><path d="M40 82 v-30" stroke="#111" stroke-width="6"/><polygon points="40,40 48,54 32,54" fill="#111"/><path d="M60 46 v30" stroke="#111" stroke-width="6"/><polygon points="60,86 52,72 68,72" fill="#111"/>`,
+  rail_single:`<g transform="rotate(32 50 50)"><rect x="-2" y="40" width="104" height="20" rx="2" fill="#d7262e"/></g><g transform="rotate(-32 50 50)"><rect x="-2" y="40" width="104" height="20" rx="2" fill="#d7262e"/></g><g transform="rotate(32 50 50)"><rect x="4" y="45" width="92" height="10" fill="#fff"/></g><g transform="rotate(-32 50 50)"><rect x="4" y="45" width="92" height="10" fill="#fff"/></g>`,
+  ped_warn:`<polygon points="50,6 96,90 4,90" fill="#fff" stroke="#d7262e" stroke-width="9" stroke-linejoin="round"/><path d="M24 80 l6 -9 h7 l-5 9z M41 80 l3 -9 h7 l-2 9z M58 80 l0 -9 h7 l2 9z M75 80 l-3 -9 h7 l5 9z" fill="#111"/><circle cx="50" cy="32" r="5" fill="#111"/><path d="M49 39 l-4 15 l-7 12 M45 54 l9 12 M48 43 l-8 7 M49 43 l8 6" stroke="#111" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
+// Suv belgisi bilan katta belgi rasmi (savollarda)
+const bigSign = key => SVG[key] ? `<svg viewBox="0 0 100 100">${SVG[key]}</svg><div class="wm2"><span>PRAVA YANGI</span></div><div class="wm"><i>P</i>PRAVA YANGI</div>` : "";
 const signImg = s => SVG[s.icon] ? `<svg class="sign" viewBox="0 0 100 100">${SVG[s.icon]}</svg>` : `<div class="sign" style="font-size:40px;display:grid;place-items:center">${esc(s.symbol)}</div>`;
 let grp = "Barchasi";
 function renderSigns(){
@@ -376,7 +402,8 @@ function renderQ(){
   $("#qTopic").textContent = q.topic;
   $("#qStar").textContent = S.fav.includes(q.id) ? "★" : "☆";
   $("#qText").textContent = q.question;
-  $("#qAnswers").innerHTML = q.answers.map((a,i)=>`<button class="ans" data-i="${i}"><span class="L">${String.fromCharCode(65+i)}</span><span>${esc(a)}</span></button>`).join("");
+  const im = $("#qImg"); im.innerHTML = q.image ? bigSign(q.image) : ""; im.classList.toggle("hidden", !(q.image && SVG[q.image]));
+  $("#qAnswers").innerHTML = q.answers.map((a,i)=>`<button class="ans" data-i="${i}"><span class="L">F${i+1}</span><span>${esc(a)}</span></button>`).join("");
   $$("#qAnswers .ans").forEach(b=>b.onclick=()=>{ if(Q.checked) return; haptic(); Q.sel=+b.dataset.i;
     $$("#qAnswers .ans").forEach(x=>x.classList.toggle("sel", x===b)); $("#qBtn").disabled=false; });
   $("#qExpl").classList.add("hidden");
@@ -408,6 +435,12 @@ $("#qBtn").onclick = ()=>{
     if (last || Q.forceEnd) finish(); else { Q.i++; Q.sel=null; Q.checked=false; renderQ(); }
   }
 };
+document.addEventListener("keydown", e=>{
+  if (page!=="quiz" || !Q) return;
+  const m = /^F([1-9])$/.exec(e.key);
+  if (m){ const b = $(`#qAnswers .ans[data-i="${m[1]-1}"]`); if (b){ e.preventDefault(); b.click(); } }
+  else if (e.key==="Enter" && !$("#qBtn").disabled){ e.preventDefault(); $("#qBtn").click(); }
+});
 function finish(){
   stopTimer(); Q.finished = true;
   const total = Q.list.length, pct = Math.round(Q.score*100/total);
@@ -444,7 +477,7 @@ async function boot(){
 document.readyState==="loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
 </script>
 <!-- Zaxira nusxa: questions.json / signs.json o'qilmasa (masalan, fayl to'g'ridan-to'g'ri ochilganda) shu ishlatiladi -->
-<script type="application/json" id="fbQ">[{"id": 1, "category": "ALL", "topic": "Yo'l belgilari", "question": "Qizil doira ichidagi oq gorizontal chiziq belgisi nimani bildiradi?", "answers": ["Kirish taqiqlangan", "To'xtash taqiqlangan", "Bir tomonlama harakat", "Yo'l bering"], "correct": 0, "explanation": "Bu belgi transport vositalarining kirishi taqiqlanganini bildiradi.", "demo": true}, {"id": 2, "category": "ALL", "topic": "Svetofor", "question": "Svetoforning qizil chirog'i yonganda haydovchi nima qilishi kerak?", "answers": ["Tezlikni oshirishi", "To'xtash chizig'i oldida to'xtashi", "Faqat signal berishi", "Harakatni davom ettirishi"], "correct": 1, "explanation": "Qizil signal harakatlanishni taqiqlaydi. To'xtash joyi yo'l belgilari va chiziqlariga muvofiq tanlanadi.", "demo": true}, {"id": 3, "category": "A", "topic": "Xavfsizlik", "question": "Mototsikl boshqarayotganda himoya kaskasidan foydalanishning asosiy maqsadi nima?", "answers": ["Shamolni to'sish", "Bosh jarohati xavfini kamaytirish", "Yoqilg'ini tejash", "Mototsikl tezligini oshirish"], "correct": 1, "explanation": "Himoya kaskasi yiqilish yoki to'qnashuvda bosh jarohati xavfini kamaytiradi.", "demo": true}]</script>
-<script type="application/json" id="fbS">[{"id": "s1", "symbol": "⛔", "name": "Kirish taqiqlangan", "group": "Taqiqlovchi", "description": "Ushbu yo'nalishda transport vositalarining kirishi taqiqlanadi.", "icon": "no_entry"}, {"id": "s2", "symbol": "🛑", "name": "STOP — to'xtamasdan o'tish taqiqlangan", "group": "Imtiyoz", "description": "Haydovchi belgi oldida to'liq to'xtashi va yo'l berishi kerak.", "icon": "stop"}, {"id": "s3", "symbol": "🚸", "name": "Bolalar", "group": "Ogohlantiruvchi", "description": "Bolalar paydo bo'lishi mumkin bo'lgan yo'l qismi haqida ogohlantiradi.", "icon": "children"}, {"id": "s4", "symbol": "🚶", "name": "Piyodalar o'tish joyi", "group": "Axborot-ko'rsatkich", "description": "Piyodalar o'tish joyini bildiradi.", "icon": "crosswalk"}, {"id": "s5", "symbol": "🅿️", "name": "Avtoturargoh", "group": "Axborot-ko'rsatkich", "description": "Transport vositalarini to'xtab turish joyini bildiradi.", "icon": "parking"}, {"id": "s6", "symbol": "⚠️", "name": "Xavfli burilish", "group": "Ogohlantiruvchi", "description": "Oldinda yo'lning xavfli burilishi borligini bildiradi.", "icon": "curve"}, {"id": "s7", "symbol": "🚫", "name": "Quvib o'tish taqiqlangan", "group": "Taqiqlovchi", "description": "Belgi amal qiladigan hududda quvib o'tish taqiqlanadi.", "icon": "no_overtake"}, {"id": "s8", "symbol": "↔️", "name": "Ikki tomonlama harakat", "group": "Ogohlantiruvchi", "description": "Oldinda ikki tomonlama harakatlanish yo'li borligini bildiradi.", "icon": "two_way"}]</script>
+<script type="application/json" id="fbQ">[{"id": 1, "category": "ALL", "topic": "Yo'l belgilari", "question": "Qizil doira ichidagi oq gorizontal chiziq belgisi nimani bildiradi?", "answers": ["Kirish taqiqlangan", "To'xtash taqiqlangan", "Bir tomonlama harakat", "Yo'l bering"], "correct": 0, "explanation": "Bu belgi transport vositalarining kirishi taqiqlanganini bildiradi.", "demo": true}, {"id": 2, "category": "ALL", "topic": "Svetofor", "question": "Svetoforning qizil chirog'i yonganda haydovchi nima qilishi kerak?", "answers": ["Tezlikni oshirishi", "To'xtash chizig'i oldida to'xtashi", "Faqat signal berishi", "Harakatni davom ettirishi"], "correct": 1, "explanation": "Qizil signal harakatlanishni taqiqlaydi. To'xtash joyi yo'l belgilari va chiziqlariga muvofiq tanlanadi.", "demo": true}, {"id": 3, "category": "A", "topic": "Xavfsizlik", "question": "Mototsikl boshqarayotganda himoya kaskasidan foydalanishning asosiy maqsadi nima?", "answers": ["Shamolni to'sish", "Bosh jarohati xavfini kamaytirish", "Yoqilg'ini tejash", "Mototsikl tezligini oshirish"], "correct": 1, "explanation": "Himoya kaskasi yiqilish yoki to'qnashuvda bosh jarohati xavfini kamaytiradi.", "demo": true}, {"id": 4, "category": "ALL", "topic": "Ogohlantiruvchi belgilar", "image": "rail_single", "question": "Ushbu yo'l belgisi nima haqida ogohlantiradi?", "answers": ["Shlagbaumsiz bir izli temir yo'l kesishmasi borligi haqida", "Shlagbaumsiz ikki va undan ko'p izli temir yo'l kesishmasi borligi haqida", "Shlagbaumli temir yo'l kesishmasiga yaqinlashilayotgani haqida"], "correct": 0, "explanation": "Bitta \"X\" shaklidagi belgi shlagbaum bilan jihozlanmagan bir izli temir yo'l kesishmasini bildiradi. Ikki va undan ortiq izli kesishmada belgi qo'sh (ikki qavatli) bo'ladi.", "demo": true}, {"id": 5, "category": "ALL", "topic": "Ogohlantiruvchi belgilar", "image": "ped_warn", "question": "Mazkur yo'l belgisi nimani bildiradi?", "answers": ["Oldinda trotuar yoki piyodalar yo'lkasi borligini", "Oldinda piyodalar o'tish joyi borligini", "Piyodalar harakati taqiqlanganini"], "correct": 1, "explanation": "Qizil hoshiyali uchburchak ichidagi zebra ustida yurgan odam tasviri oldinda piyodalar o'tish joyi borligidan ogohlantiradi. Tezlikni pasaytirib, piyodalarga yo'l berishga tayyor turing.", "demo": true}]</script>
+<script type="application/json" id="fbS">[{"id": "s1", "symbol": "⛔", "name": "Kirish taqiqlangan", "group": "Taqiqlovchi", "description": "Ushbu yo'nalishda transport vositalarining kirishi taqiqlanadi.", "icon": "no_entry"}, {"id": "s2", "symbol": "🛑", "name": "STOP — to'xtamasdan o'tish taqiqlangan", "group": "Imtiyoz", "description": "Haydovchi belgi oldida to'liq to'xtashi va yo'l berishi kerak.", "icon": "stop"}, {"id": "s3", "symbol": "🚸", "name": "Bolalar", "group": "Ogohlantiruvchi", "description": "Bolalar paydo bo'lishi mumkin bo'lgan yo'l qismi haqida ogohlantiradi.", "icon": "children"}, {"id": "s4", "symbol": "🚶", "name": "Piyodalar o'tish joyi", "group": "Axborot-ko'rsatkich", "description": "Piyodalar o'tish joyini bildiradi.", "icon": "crosswalk"}, {"id": "s5", "symbol": "🅿️", "name": "Avtoturargoh", "group": "Axborot-ko'rsatkich", "description": "Transport vositalarini to'xtab turish joyini bildiradi.", "icon": "parking"}, {"id": "s6", "symbol": "⚠️", "name": "Xavfli burilish", "group": "Ogohlantiruvchi", "description": "Oldinda yo'lning xavfli burilishi borligini bildiradi.", "icon": "curve"}, {"id": "s7", "symbol": "🚫", "name": "Quvib o'tish taqiqlangan", "group": "Taqiqlovchi", "description": "Belgi amal qiladigan hududda quvib o'tish taqiqlanadi.", "icon": "no_overtake"}, {"id": "s8", "symbol": "↔️", "name": "Ikki tomonlama harakat", "group": "Ogohlantiruvchi", "description": "Oldinda ikki tomonlama harakatlanish yo'li borligini bildiradi.", "icon": "two_way"}, {"id": "s9", "symbol": "✖️", "name": "Bir izli temir yo'l", "group": "Ogohlantiruvchi", "description": "Shlagbaum bilan jihozlanmagan bir izli temir yo'l kesishmasini bildiradi.", "icon": "rail_single"}, {"id": "s10", "symbol": "🚸", "name": "Piyodalar o'tish joyi (ogohlantirish)", "group": "Ogohlantiruvchi", "description": "Oldinda piyodalar o'tish joyi borligidan ogohlantiradi.", "icon": "ped_warn"}]</script>
 </body>
 </html>

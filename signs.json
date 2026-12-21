@@ -62,5 +62,21 @@
     "group": "Ogohlantiruvchi",
     "description": "Oldinda ikki tomonlama harakatlanish yo'li borligini bildiradi.",
     "icon": "two_way"
+  },
+  {
+    "id": "s9",
+    "symbol": "✖️",
+    "name": "Bir izli temir yo'l",
+    "group": "Ogohlantiruvchi",
+    "description": "Shlagbaum bilan jihozlanmagan bir izli temir yo'l kesishmasini bildiradi.",
+    "icon": "rail_single"
+  },
+  {
+    "id": "s10",
+    "symbol": "🚸",
+    "name": "Piyodalar o'tish joyi (ogohlantirish)",
+    "group": "Ogohlantiruvchi",
+    "description": "Oldinda piyodalar o'tish joyi borligidan ogohlantiradi.",
+    "icon": "ped_warn"
   }
 ]

@@ -43,5 +43,35 @@
     "correct": 1,
     "explanation": "Himoya kaskasi yiqilish yoki to'qnashuvda bosh jarohati xavfini kamaytiradi.",
     "demo": true
+  },
+  {
+    "id": 4,
+    "category": "ALL",
+    "topic": "Ogohlantiruvchi belgilar",
+    "image": "rail_single",
+    "question": "Ushbu yo'l belgisi nima haqida ogohlantiradi?",
+    "answers": [
+      "Shlagbaumsiz bir izli temir yo'l kesishmasi borligi haqida",
+      "Shlagbaumsiz ikki va undan ko'p izli temir yo'l kesishmasi borligi haqida",
+      "Shlagbaumli temir yo'l kesishmasiga yaqinlashilayotgani haqida"
+    ],
+    "correct": 0,
+    "explanation": "Bitta \"X\" shaklidagi belgi shlagbaum bilan jihozlanmagan bir izli temir yo'l kesishmasini bildiradi. Ikki va undan ortiq izli kesishmada belgi qo'sh (ikki qavatli) bo'ladi.",
+    "demo": true
+  },
+  {
+    "id": 5,
+    "category": "ALL",
+    "topic": "Ogohlantiruvchi belgilar",
+    "image": "ped_warn",
+    "question": "Mazkur yo'l belgisi nimani bildiradi?",
+    "answers": [
+      "Oldinda trotuar yoki piyodalar yo'lkasi borligini",
+      "Oldinda piyodalar o'tish joyi borligini",
+      "Piyodalar harakati taqiqlanganini"
+    ],
+    "correct": 1,
+    "explanation": "Qizil hoshiyali uchburchak ichidagi zebra ustida yurgan odam tasviri oldinda piyodalar o'tish joyi borligidan ogohlantiradi. Tezlikni pasaytirib, piyodalarga yo'l berishga tayyor turing.",
+    "demo": true
   }
 ]

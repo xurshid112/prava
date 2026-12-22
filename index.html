@@ -112,7 +112,7 @@
   .timer.low{color:var(--red)!important}
   .qnums{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 6px;scrollbar-width:none}
   .qnums::-webkit-scrollbar{display:none}
-  .qn{flex:none;min-width:44px;height:44px;border-radius:13px;background:var(--card);border:1.5px solid var(--line);color:var(--muted);display:grid;place-items:center;font-weight:800;font-size:16px}
+  .qn{cursor:pointer;flex:none;min-width:44px;height:44px;border-radius:13px;background:var(--card);border:1.5px solid var(--line);color:var(--muted);display:grid;place-items:center;font-weight:800;font-size:16px}
   .qn.ok{background:var(--green);border-color:var(--green);color:#fff}
   .qn.bad{background:var(--red);border-color:var(--red);color:#fff}
   .qn.cur{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset;color:var(--text)}
@@ -569,11 +569,49 @@ function renderQ(){
   $("#qAfter").innerHTML = ""; $("#qAfter").classList.add("hidden");
   const nx = Q.list[Q.i+1]; if (nx && nx.image_url){ const pre = new Image(); pre.src = nx.image_url; }
   $("#qAnswers").innerHTML = q.answers.map((a,i)=>`<button class="ans" data-i="${i}"><span class="L" data-notr>F${i+1}</span><span>${esc(a)}</span><span class="mk"></span></button>`).join("");
-  $$("#qAnswers .ans").forEach(b=>b.onclick=()=>{ if(Q.checked) return; haptic(); Q.sel=+b.dataset.i;
-    $$("#qAnswers .ans").forEach(x=>x.classList.toggle("sel", x===b)); $("#qBtn").disabled=false; });
+  $$("#qAnswers .ans").forEach(b=>b.onclick=()=>{ if(Q.checked) return; haptic(); Q.sel=+b.dataset.i; checkQ(); });
   $("#qExpl").classList.add("hidden");
-  $("#qBtn").disabled = true; $("#qBtn").textContent = "Javobni tekshirish";
+  Q.ans = Q.ans || [];
+  if (Q.ans[Q.i]!=null){ Q.sel = Q.ans[Q.i]; paintQ(); }
+  else { Q.checked = false; Q.sel = null; $("#qBtn").disabled = true; $("#qBtn").textContent = "Javobni tanlang"; }
+  $$("#qNums .qn").forEach((el,k)=>el.onclick=()=>{ haptic(); clearTimeout(Q.auto); Q.i=k; renderQ(); });
   window.scrollTo(0,0);
+}
+// Javoblangan savolni bo'yash (qayta ko'rishda ham)
+function paintQ(){
+  const q = Q.list[Q.i], ok = Q.sel === q.correct;
+  Q.checked = true;
+  $$("#qAnswers .ans").forEach((b,i)=>{ b.classList.remove("sel");
+    if(i===q.correct){ b.classList.add("ok"); b.querySelector(".mk").textContent="✓"; }
+    else if(i===Q.sel){ b.classList.add("bad"); b.querySelector(".mk").textContent="✕"; } });
+  $("#qExpl").innerHTML = `<b>${ok?"✅ To'g'ri!":"❌ Noto'g'ri."}</b> ${esc(q.explanation)}`;
+  $("#qExpl").classList.toggle("hidden", !SHOW_EXPL);
+  if (q.after_img){ $("#qAfter").innerHTML = `<img src="${esc(q.after_img)}" alt="" loading="lazy">`; $("#qAfter").classList.remove("hidden"); }
+  const allDone = Q.list.every((_,k)=>Q.ans[k]!=null);
+  $("#qBtn").disabled = false;
+  $("#qBtn").textContent = (allDone || Q.forceEnd) ? "Natijani ko'rish" : "Keyingi savol";
+}
+// Javobni tekshirish va keyingi savolga avtomatik o'tish
+function checkQ(){
+  const q = Q.list[Q.i], ok = Q.sel === q.correct;
+  Q.ans[Q.i] = Q.sel;
+  Q.res[Q.i] = ok ? "ok" : "bad";
+  $$("#qNums .qn")[Q.i].classList.add(ok ? "ok" : "bad");
+  if (ok){ Q.score++; notify("success"); if (Q.practice) S.wrong = S.wrong.filter(x=>x!==q.id); }
+  else { notify("error"); Q.wrongNow.push(q.id); if(!S.wrong.includes(q.id)) S.wrong.push(q.id); }
+  save();
+  if (Q.exam && Q.wrongNow.length > EXAM_MAX_ERR) Q.forceEnd = true;
+  paintQ();
+  clearTimeout(Q.auto);
+  Q.auto = setTimeout(nextQ, q.after_img ? 2500 : 1200);
+}
+function nextQ(){
+  if (page!=="quiz" || !Q || Q.finished) return;
+  clearTimeout(Q.auto);
+  if (Q.forceEnd) return finish();
+  const n = Q.list.length;
+  for (let s=1; s<=n; s++){ const k=(Q.i+s)%n; if (Q.ans[k]==null){ Q.i=k; return renderQ(); } }
+  finish();
 }
 $("#qBack").onclick = ()=>{ haptic(); go("home"); };
 /* ---------- O'zbek lotin -> kirill ---------- */
@@ -661,29 +699,7 @@ $("#qStar").onclick = ()=>{
   $("#qStar").textContent = S.fav.includes(id) ? "★" : "☆"; save();
   toast(S.fav.includes(id) ? "Sevimlilarga qo'shildi" : "Sevimlilardan olindi");
 };
-$("#qBtn").onclick = ()=>{
-  const q = Q.list[Q.i], last = Q.i+1 >= Q.list.length;
-  if (!Q.checked){
-    Q.checked = true;
-    const ok = Q.sel === q.correct;
-    $$("#qAnswers .ans").forEach((b,i)=>{ b.classList.remove("sel");
-      if(i===q.correct){ b.classList.add("ok"); b.querySelector(".mk").textContent="✓"; }
-      else if(i===Q.sel){ b.classList.add("bad"); b.querySelector(".mk").textContent="✕"; } });
-    Q.res[Q.i] = ok ? "ok" : "bad";
-    $$("#qNums .qn")[Q.i].classList.add(ok ? "ok" : "bad");
-    if (ok){ Q.score++; notify("success"); if (Q.practice) S.wrong = S.wrong.filter(x=>x!==q.id); }
-    else { notify("error"); Q.wrongNow.push(q.id); if(!S.wrong.includes(q.id)) S.wrong.push(q.id); }
-    save();
-    $("#qExpl").innerHTML = `<b>${ok?"✅ To'g'ri!":"❌ Noto'g'ri."}</b> ${esc(q.explanation)}`;
-    $("#qExpl").classList.toggle("hidden", !SHOW_EXPL);
-    if (q.after_img){ $("#qAfter").innerHTML = `<img src="${esc(q.after_img)}" alt="" loading="lazy">`; $("#qAfter").classList.remove("hidden"); }
-    $("#qBtn").textContent = last ? "Natijani ko'rish" : "Keyingi savol";
-    // Imtihonda xato chegarasidan oshsa — tugatiladi
-    if (Q.exam && Q.wrongNow.length > EXAM_MAX_ERR){ $("#qBtn").textContent = "Natijani ko'rish"; Q.forceEnd = true; }
-  } else {
-    if (last || Q.forceEnd) finish(); else { Q.i++; Q.sel=null; Q.checked=false; renderQ(); }
-  }
-};
+$("#qBtn").onclick = ()=>{ if (Q && Q.checked){ haptic(); nextQ(); } };
 document.addEventListener("keydown", e=>{
   if (page!=="quiz" || !Q) return;
   const m = /^F([1-9])$/.exec(e.key);
@@ -691,7 +707,7 @@ document.addEventListener("keydown", e=>{
   else if (e.key==="Enter" && !$("#qBtn").disabled){ e.preventDefault(); $("#qBtn").click(); }
 });
 function finish(){
-  stopTimer(); Q.finished = true;
+  stopTimer(); clearTimeout(Q.auto); Q.finished = true;
   const total = Q.list.length, pct = Math.round(Q.score*100/total);
   if (!Q.practice){
     S.completed++; S.best = Math.max(S.best, pct);
@@ -700,13 +716,13 @@ function finish(){
   if (Q.ticket && Q.score===total){ S.doneT = [...new Set([...(S.doneT||[]), Q.ticket])]; }
   save();
   $("#rScore").textContent = Q.forceEnd
-    ? `${Q.i+1} ta savoldan ${Q.wrongNow.length} ta xato — imtihon to'xtatildi`
+    ? `${(Q.ans||[]).filter(x=>x!=null).length} ta savoldan ${Q.wrongNow.length} ta xato — imtihon to'xtatildi`
     : `${Q.score} / ${total} ta to'g'ri javob`;
   $("#rPct").textContent = pct+"%";
   $("#rCup").textContent = pct>=90?"🏆":pct>=60?"👍":"📚";
   const pass = $("#rPass");
   if (Q.exam){
-    const ok = Q.wrongNow.length <= EXAM_MAX_ERR && Q.i+1 >= total;
+    const ok = Q.wrongNow.length <= EXAM_MAX_ERR && (Q.ans||[]).filter(x=>x!=null).length >= total;
     pass.classList.remove("hidden");
     pass.textContent = ok ? "Imtihondan o'tdingiz" : "Imtihondan o'tmadingiz";
     pass.style.background = ok ? "var(--greenbg)" : "var(--redbg)"; pass.style.color = ok ? "var(--green)" : "var(--red)";

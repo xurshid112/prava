@@ -97,11 +97,36 @@
   nav button i{font-style:normal;font-size:20px;width:56px;border-radius:99px;padding:2px 0}
   nav button.on{color:var(--text);font-weight:700}
   nav button.on i{background:var(--navon)}
+  section[data-page="tickets"]{background:radial-gradient(120% 60% at 100% 0%,color-mix(in srgb,var(--blue) 14%,transparent),transparent 60%),radial-gradient(90% 50% at 0% 30%,color-mix(in srgb,var(--yellow) 12%,transparent),transparent 60%);margin:-14px -16px 0;padding:14px 16px 24px;min-height:100vh}
+  .thero{background:linear-gradient(135deg,#0B2E6E 0%,#1A5FE0 60%,#3D8BFF 100%);color:#fff;border-radius:24px;padding:18px;position:relative;overflow:hidden;box-shadow:0 10px 30px -12px rgba(26,95,224,.6)}
+  .thero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .thero::before{content:"";position:absolute;right:40px;bottom:-50px;width:110px;height:110px;border-radius:50%;background:rgba(255,201,40,.18)}
+  .thead{display:flex;gap:12px;align-items:center;position:relative;z-index:1}
+  .tico{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:26px}
+  .thead h2{margin:0;color:#fff;font-size:22px}
+  .thead p{margin:2px 0 0;opacity:.8;font-size:13px}
+  .tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;position:relative;z-index:1}
+  .tstats div{background:rgba(255,255,255,.12);border-radius:14px;padding:8px 6px;text-align:center}
+  .tstats b{display:block;font-size:20px}
+  .tstats small{font-size:11px;opacity:.85}
+  .tbar{height:7px;border-radius:9px;background:rgba(255,255,255,.2);margin-top:12px;overflow:hidden;position:relative;z-index:1}
+  .tbar i{display:block;height:100%;width:0;background:var(--yellow);border-radius:9px;transition:width .4s}
+  .tleg{display:flex;flex-wrap:wrap;gap:10px 14px;margin:14px 2px 12px;font-size:12px;color:var(--muted)}
+  .tleg span{display:flex;align-items:center;gap:5px}
+  .tleg .d{width:10px;height:10px;border-radius:4px;display:inline-block;border:1.5px solid var(--line);background:var(--card)}
+  .tleg .d.prog{background:#FFB020;border-color:#FFB020}.tleg .d.ok{background:#22A06B;border-color:#22A06B}.tleg .d.err{background:#E5484D;border-color:#E5484D}
   .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .tile{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text);font-family:inherit;cursor:pointer;box-shadow:var(--shadow)}
-  .tile b{font-size:20px}
-  .tile small{font-size:11px;color:var(--muted)}
-  .tile.ok{border-color:#22a06b;background:color-mix(in srgb,#22a06b 12%,var(--card))}
+  .tile{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 4px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text);font-family:inherit;cursor:pointer;box-shadow:0 4px 14px -8px rgba(14,26,51,.25);overflow:hidden;transition:transform .12s}
+  .tile:active{transform:scale(.96)}
+  .tile b{font-size:21px;line-height:1.1}
+  .tile small{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .tile .pb{position:absolute;left:0;bottom:0;height:4px;background:#FFB020}
+  .tile.prog{border-color:#FFB020;background:color-mix(in srgb,#FFB020 10%,var(--card))}
+  .tile.prog small{color:#C77800;font-weight:600}
+  .tile.ok{border-color:#22A06B;background:color-mix(in srgb,#22A06B 12%,var(--card))}
+  .tile.ok small{color:#1A8456;font-weight:600}
+  .tile.err{border-color:#E5484D;background:color-mix(in srgb,#E5484D 9%,var(--card))}
+  .tile.err small{color:#C92A2F;font-weight:600}
   /* ===== Test ekrani ===== */
   .qhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
   .qhead .iconbtn{margin:0;width:44px;height:44px}
@@ -259,8 +284,16 @@
   <!-- ============ NATIJALAR ============ -->
   <!-- ============ BILETLAR ============ -->
   <section data-page="tickets" class="hidden">
-    <h2>Biletlar</h2>
-    <p class="muted" style="margin-bottom:12px">Biletni tanlang — savollar asl tartibida beriladi.</p>
+    <div class="thero">
+      <div class="thead"><div class="tico">🎫</div><div><h2>Biletlar</h2><p>Imtihondagidek tartibda, bilet-bilet yeching</p></div></div>
+      <div class="tstats">
+        <div><b id="tsDone">0</b><small>Yechildi</small></div>
+        <div><b id="tsProg">0</b><small>Davom etmoqda</small></div>
+        <div><b id="tsAll">0</b><small>Jami bilet</small></div>
+      </div>
+      <div class="tbar"><i id="tsBar"></i></div>
+    </div>
+    <div class="tleg"><span><i class="d new"></i>Yangi</span><span><i class="d prog"></i>Davom etmoqda</span><span><i class="d ok"></i>Xatosiz</span><span><i class="d err"></i>Xato bor</span></div>
     <div class="tgrid" id="ticketList"></div>
   </section>
 
@@ -411,7 +444,7 @@ const EXAM_N = 20, EXAM_MIN = 25, EXAM_MAX_ERR = 2;
 let page = "home";
 function go(p){
   if (page==="quiz" && p!=="quiz" && p!=="result" && Q && !Q.finished){
-    return sheet("Testdan chiqasizmi?","Joriy natija saqlanmaydi.",[["Chiqish",()=>{ stopTimer(); Q=null; go(p); }],["Davom etish",null]]);
+    return sheet("Testdan chiqasizmi?", Q.ticket ? "Javoblaringiz saqlanadi — keyin shu joydan davom ettirasiz." : "Joriy natija saqlanmaydi.",[["Chiqish",()=>{ stopTimer(); clearTimeout(Q.auto); Q=null; go(p); }],["Davom etish",null]]);
   }
   page = p; window.scrollTo(0,0);
   $$("[data-page]").forEach(s=>s.classList.toggle("hidden", s.dataset.page!==p));
@@ -452,12 +485,22 @@ function renderTickets(){
   const T = {};
   QUESTIONS.forEach(q => { const m = /^Bilet (\d+)$/.exec(q.topic); if (m) (T[m[1]] = T[m[1]] || []).push(q); });
   const nums = Object.keys(T).map(Number).sort((a,b)=>a-b);
+  const tp = S.tp || {}, tr = S.tr || {};
+  let nDone = 0, nProg = 0;
   $("#ticketList").innerHTML = nums.length ? nums.map(n=>{
-    const done = (S.doneT||[]).includes(n);
-    return `<button class="tile ${done?"ok":""}" data-t="${n}"><b>${n}</b><small>${T[n].length} savol</small></button>`; }).join("")
+    const tot = T[n].length, sv = tp[n], r = tr[n];
+    const answered = sv ? sv.filter(x=>x!=null).length : 0;
+    let cls = "", lab = `${tot} savol`, bar = "";
+    if (answered){ cls = "prog"; lab = `✎ ${answered}/${tot}`; bar = `<span class="pb" style="width:${Math.round(answered*100/tot)}%"></span>`; nProg++; }
+    else if (r){ nDone++; if (r.s===r.t){ cls = "ok"; lab = `✓ ${r.s}/${r.t}`; } else { cls = "err"; lab = `${r.s}/${r.t}`; } }
+    else if ((S.doneT||[]).includes(n)){ cls = "ok"; lab = `✓ ${tot}/${tot}`; nDone++; }
+    return `<button class="tile ${cls}" data-t="${n}"><b>${n}</b><small>${lab}</small>${bar}</button>`; }).join("")
     : '<p class="muted">Biletlar hali yo\'q.</p>';
+  $("#tsDone").textContent = nDone; $("#tsProg").textContent = nProg; $("#tsAll").textContent = nums.length;
+  $("#tsBar").style.width = nums.length ? Math.round(nDone*100/nums.length)+"%" : "0";
   $$("#ticketList [data-t]").forEach(el=>el.onclick=()=>{ haptic(); const n=+el.dataset.t; runQuiz(T[n], {title:`Bilet ${n}`, ticket:n}); });
 }
+
 function renderHome(){
   const u = S.user || {};
   $("#hName").textContent = u.first_name ? `Salom, ${u.first_name}!` : "Salom!";
@@ -544,6 +587,12 @@ function startCustom(list, name){
 }
 function runQuiz(list, opt){
   Q = {list, i:0, score:0, sel:null, checked:false, wrongNow:[], finished:false, ...opt};
+  const sv = opt.ticket && S.tp && S.tp[opt.ticket];
+  if (sv && sv.length===list.length && sv.some(x=>x!=null)){
+    Q.ans = sv.slice(); Q.res = [];
+    list.forEach((q,k)=>{ const a=Q.ans[k]; if(a==null) return; const ok=a===q.correct; Q.res[k]=ok?"ok":"bad"; if(ok) Q.score++; else Q.wrongNow.push(q.id); });
+    const f = Q.ans.findIndex(x=>x==null); Q.i = f<0 ? 0 : f;
+  }
   go("quiz"); renderQ();
   if (opt.exam){ Q.end = Date.now()+EXAM_MIN*60000; tick(); timerId = setInterval(tick,1000); }
 }
@@ -597,6 +646,7 @@ function paintQ(){
 function checkQ(){
   const q = Q.list[Q.i], ok = Q.sel === q.correct;
   Q.ans[Q.i] = Q.sel;
+  if (Q.ticket){ S.tp = S.tp || {}; S.tp[Q.ticket] = Q.list.map((_,k)=>Q.ans[k]==null ? null : Q.ans[k]); }
   Q.res[Q.i] = ok ? "ok" : "bad";
   $$("#qNums .qn")[Q.i].classList.add(ok ? "ok" : "bad");
   if (ok){ Q.score++; notify("success"); if (Q.practice) S.wrong = S.wrong.filter(x=>x!==q.id); }
@@ -615,7 +665,7 @@ function nextQ(){
   for (let s=1; s<=n; s++){ const k=(Q.i+s)%n; if (Q.ans[k]==null){ Q.i=k; return renderQ(); } }
   finish();
 }
-$("#qBack").onclick = ()=>{ haptic(); go("home"); };
+$("#qBack").onclick = ()=>{ haptic(); go(Q && Q.ticket ? "tickets" : "home"); };
 /* ---------- O'zbek lotin -> kirill ---------- */
 const CYR = {a:"а",b:"б",d:"д",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з",c:"с",w:"в"};
 const isL = c => /[A-Za-z]/.test(c), isV = c => /[aeiouAEIOU]/.test(c);
@@ -715,7 +765,11 @@ function finish(){
     S.completed++; S.best = Math.max(S.best, pct);
     S.hist.push({d:Date.now(), p:pct, e:!!Q.exam});
   }
-  if (Q.ticket && Q.score===total){ S.doneT = [...new Set([...(S.doneT||[]), Q.ticket])]; }
+  if (Q.ticket){
+    if (S.tp) delete S.tp[Q.ticket];
+    S.tr = S.tr || {}; S.tr[Q.ticket] = {s:Q.score, t:total};
+    if (Q.score===total) S.doneT = [...new Set([...(S.doneT||[]), Q.ticket])];
+  }
   save();
   $("#rScore").textContent = Q.forceEnd
     ? `${(Q.ans||[]).filter(x=>x!=null).length} ta savoldan ${Q.wrongNow.length} ta xato — imtihon to'xtatildi`

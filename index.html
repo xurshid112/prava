@@ -283,7 +283,7 @@
     </div>
     <div class="grid">
       <button class="feat" data-act="quiz"><span class="ic">📝</span><b>Test ishlash</b><small>Bilimingizni sinang</small></button>
-      <button class="feat" data-act="exam"><span class="ic">🎓</span><b>Imtihon</b><small>20 ta savol · 25 daqiqa</small></button>
+      <button class="feat" data-act="exam"><span class="ic">🎓</span><b>Imtihon</b><small>20 · 100 · 200 · 300 ta savol</small></button>
       <button class="feat" data-go="signs"><span class="ic">🚦</span><b>Yo'l belgilari</b><small>Belgilarni o'rganing</small></button>
       <button class="feat" data-act="wrong"><span class="ic">❗</span><b>Xatolarim</b><small id="wrongCnt">Xato savollarni qayta ishlash</small></button>
     </div>
@@ -554,7 +554,7 @@ function renderReady(){
   const crit = [
     ["🎫 Yechilgan biletlar", `${r.finN} / ${r.totalT}`, "Maqsad: kamida 80%", r.cov/0.8],
     ["🎯 To'g'ri javoblar", r.answered ? Math.round(r.acc*100)+"%" : "—", "Biletlarda · maqsad: 90% va undan yuqori", r.acc/0.9],
-    ["🎓 Sinov imtihonlari", `${r.passed} / 3`, "Oxirgi 3 ta imtihon · har birida 2 tadan ko'p xato qilmaslik", r.passed/3],
+    ["🎓 Sinov imtihonlari", `${r.passed} / 3`, "Oxirgi 3 ta imtihon · xatolar 10% dan oshmasligi kerak", r.passed/3],
     ["❗ Xato savollar", `${r.wrongN} ta`, "Maqsad: 10 tadan kam", r.wrongN<=10 ? 1 : Math.max(0, 1-(r.wrongN-10)/40)]
   ];
   $("#rCrit").innerHTML = crit.map(([n,v,h,f])=>{ const w=Math.round(Math.min(1,Math.max(0,f))*100);
@@ -562,7 +562,7 @@ function renderReady(){
   const adv = [];
   if (r.cov < 0.8){ const need = Math.ceil(r.totalT*0.8) - r.finN; adv.push(["🎫", `Yana kamida ${need} ta biletni oxirigacha yeching.`]); }
   if (r.answered && r.acc < 0.9) adv.push(["🎯", "To'g'ri javoblar 90% dan past. Xato qilgan biletlaringizni qayta yeching."]);
-  if (r.passed < 3) adv.push(["🎓", r.examsN ? `Sinov imtihonini ketma-ket 3 marta 2 tadan kam xato bilan topshiring (hozir oxirgi 3 tadan ${r.passed} tasi o'tgan).` : "Hali sinov imtihoni topshirmagansiz. Kamida 3 marta topshiring."]);
+  if (r.passed < 3) adv.push(["🎓", r.examsN ? `Sinov imtihonini ketma-ket 3 marta xatolarni 10% dan oshirmay topshiring (hozir oxirgi 3 tadan ${r.passed} tasi o'tgan).` : "Hali sinov imtihoni topshirmagansiz. Kamida 3 marta topshiring."]);
   if (r.wrongN > 10) adv.push(["❗", `"Xatolarim" bo'limidagi ${r.wrongN} ta savolni qayta ishlang.`]);
   if (!adv.length) adv.push(["✅", "Barcha mezonlar bajarildi. Imtihonga yozilishingiz mumkin. Omad!"]);
   $("#rAdvice").innerHTML = adv.map(([i,t])=>`<div class="adv"><span>${i}</span><span>${t}</span></div>`).join("");
@@ -662,11 +662,19 @@ function startQuiz(){
   if (!pool.length) return sheet("Savollar tayyorlanmoqda", "Savollar bazasi hali tayyorlanmoqda.");
   runQuiz(shuffle(pool), {title:"Test"});
 }
+// Imtihon turlari: savollar soni, vaqt (har savolga 75 soniya), ruxsat etilgan xato (10%)
+const EXAM_TYPES = [20, 100, 200, 300];
 function startExam(){
   const pool = poolFor();
-  if (pool.length < EXAM_N) return sheet("Imtihon bazasi tayyorlanmoqda",
-    `Hozir bazada ${pool.length} ta savol bor. ${EXAM_N} ta takrorlanmaydigan savol tayyor bo'lgach imtihon rejimi yoqiladi.`);
-  runQuiz(shuffle(pool).slice(0,EXAM_N), {title:"Imtihon", exam:true});
+  const btns = EXAM_TYPES.filter(n=>n<=pool.length).map(n=>[
+    `${n===20?"Rasmiy · ":""}${n} ta savol · ${Math.round(n*1.25)} daqiqa`, ()=>startExamN(n)]);
+  if (!btns.length) return sheet("Imtihon bazasi tayyorlanmoqda", `Hozir bazada ${pool.length} ta savol bor.`);
+  btns.push(["Bekor qilish", null]);
+  sheet("Sinov imtihoni", "Savollar sonini tanlang. Har 10 ta savolga 1 ta xato qilish mumkin, undan oshsa imtihon to'xtatiladi.", btns);
+}
+function startExamN(n){
+  const pool = poolFor();
+  runQuiz(shuffle(pool).slice(0,n), {title:`Imtihon · ${n}`, exam:true, maxErr:Math.floor(n/10), minutes:Math.round(n*1.25)});
 }
 function startCustom(list, name){
   if (!list.length) return toast("Savollar yo'q");
@@ -681,7 +689,7 @@ function runQuiz(list, opt){
     const f = Q.ans.findIndex(x=>x==null); Q.i = f<0 ? 0 : f;
   }
   go("quiz"); renderQ();
-  if (opt.exam){ Q.end = Date.now()+EXAM_MIN*60000; tick(); timerId = setInterval(tick,1000); }
+  if (opt.exam){ Q.end = Date.now()+(opt.minutes||EXAM_MIN)*60000; tick(); timerId = setInterval(tick,1000); }
 }
 function stopTimer(){ clearInterval(timerId); timerId=null; }
 function tick(){
@@ -739,7 +747,7 @@ function checkQ(){
   if (ok){ Q.score++; notify("success"); if (Q.practice) S.wrong = S.wrong.filter(x=>x!==q.id); }
   else { notify("error"); Q.wrongNow.push(q.id); if(!S.wrong.includes(q.id)) S.wrong.push(q.id); }
   save();
-  if (Q.exam && Q.wrongNow.length > EXAM_MAX_ERR) Q.forceEnd = true;
+  if (Q.exam && Q.wrongNow.length > (Q.maxErr ?? EXAM_MAX_ERR)) Q.forceEnd = true;
   paintQ();
   clearTimeout(Q.auto);
   Q.auto = setTimeout(nextQ, q.after_img ? 2500 : 1200);
@@ -865,7 +873,7 @@ function finish(){
   $("#rCup").textContent = pct>=90?"🏆":pct>=60?"👍":"📚";
   const pass = $("#rPass");
   if (Q.exam){
-    const ok = Q.wrongNow.length <= EXAM_MAX_ERR && (Q.ans||[]).filter(x=>x!=null).length >= total;
+    const ok = Q.wrongNow.length <= (Q.maxErr ?? EXAM_MAX_ERR) && (Q.ans||[]).filter(x=>x!=null).length >= total;
     pass.classList.remove("hidden");
     pass.textContent = ok ? "Imtihondan o'tdingiz" : "Imtihondan o'tmadingiz";
     pass.style.background = ok ? "var(--greenbg)" : "var(--redbg)"; pass.style.color = ok ? "var(--green)" : "var(--red)";

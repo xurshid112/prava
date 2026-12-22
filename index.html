@@ -128,6 +128,11 @@
   .rgauge{--p:0;flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0)}
   .rgauge span{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;background:rgba(0,0,0,.18)}
   .rv small{opacity:.85}.rv h2{color:#fff;margin:2px 0 4px;font-size:20px}.rv p{margin:0;font-size:13.5px;opacity:.92}
+  .cert-card{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px dashed var(--line);border-radius:20px;padding:14px}
+  .cert-card.on{border:1.5px solid #E0B43A;background:linear-gradient(135deg,color-mix(in srgb,#FFC928 18%,var(--card)),var(--card))}
+  .cert-card .ic{font-size:34px}.cert-card .t{flex:1}.cert-card .t b{display:block}.cert-card .t small{color:var(--muted);font-size:12.5px}
+  .cert-card button{border:0;border-radius:12px;padding:10px 12px;font-weight:700;font-family:inherit;background:#E0B43A;color:#1b1400;cursor:pointer}
+  .cert-img{width:100%;border-radius:12px;display:block;margin:10px 0;box-shadow:0 6px 20px -8px rgba(0,0,0,.4)}
   .crit{padding:10px 0;border-bottom:1px solid var(--line)}.crit:last-child{border:0}
   .crit .h{display:flex;justify-content:space-between;gap:8px;font-size:14px}.crit .h b{white-space:nowrap}
   .crit small{color:var(--muted);font-size:12px}
@@ -332,6 +337,8 @@
     <div class="card" id="rCrit"></div>
     <div class="sec">Nima qilish kerak?</div>
     <div class="card" id="rAdvice"></div>
+    <div class="sec">Sertifikat</div>
+    <div class="cert-card" id="rCert"></div>
     <button class="btn" data-act="exam" style="margin-top:14px">🎓 Sinov imtihonini topshirish</button>
     <p class="muted small" style="margin-top:10px">Bu baho faqat ilovadagi natijalaringizga asoslangan taxmin. Haqiqiy imtihon natijasi boshqacha bo'lishi mumkin.</p>
   </section>
@@ -543,8 +550,68 @@ function renderReadyCard(){
   $("#hReadyPct").textContent = r.score+"%";
   $("#hReadyTxt").textContent = r.level==="ok" ? "Tayyorsiz — imtihonga yozilsangiz bo'ladi ✅" : r.level==="mid" ? "Deyarli tayyorsiz — yana ozgina mashq" : "Hali erta — mashq qilishda davom eting";
 }
+// ===== Sertifikat (PNG) =====
+function certImage(r){
+  const W=1600, H=1130, c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
+  const u=S.user||{}, name=[u.first_name,u.last_name].filter(Boolean).join(" ")||"Foydalanuvchi";
+  const now=new Date(), date=now.toLocaleDateString("ru-RU");
+  const id="PY-"+((u.id||0).toString(36).toUpperCase())+"-"+now.getFullYear()+String(now.getMonth()+1).padStart(2,"0")+String(now.getDate()).padStart(2,"0");
+  // fon
+  const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,"#FFFDF6"); g.addColorStop(1,"#F3EBD3"); x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.strokeStyle="#0B2E6E"; x.lineWidth=18; x.strokeRect(30,30,W-60,H-60);
+  x.strokeStyle="#C9A227"; x.lineWidth=4; x.strokeRect(62,62,W-124,H-124);
+  // burchak bezaklari
+  x.fillStyle="#C9A227"; [[62,62],[W-62,62],[62,H-62],[W-62,H-62]].forEach(([a,b])=>{ x.beginPath(); x.arc(a,b,14,0,Math.PI*2); x.fill(); });
+  // logotip
+  x.fillStyle="#0B2E6E"; x.beginPath(); x.roundRect(W/2-190,110,64,64,14); x.fill();
+  x.fillStyle="#FFC928"; x.font="bold 46px Arial"; x.textAlign="center"; x.fillText("P",W/2-158,160);
+  x.textAlign="left"; x.fillStyle="#0B2E6E"; x.font="bold 46px Arial"; x.fillText("PRAVA",W/2-110,160);
+  x.fillStyle="#1A5FE0"; x.fillText("YANGI",W/2+52,160);
+  x.textAlign="center";
+  x.fillStyle="#0B2E6E"; x.font="bold 104px Georgia, serif"; x.fillText("SERTIFIKAT",W/2,300);
+  x.fillStyle="#8A6D12"; x.font="italic 36px Georgia, serif"; x.fillText("Yo'l harakati qoidalari imtihoniga tayyorlik",W/2,360);
+  x.fillStyle="#555"; x.font="30px Arial"; x.fillText("Ushbu sertifikat",W/2,450);
+  x.fillStyle="#0E1A33"; x.font="bold 78px Georgia, serif"; x.fillText(name.length>28?name.slice(0,28)+"…":name,W/2,545);
+  x.strokeStyle="#C9A227"; x.lineWidth=3; x.beginPath(); x.moveTo(W/2-420,575); x.lineTo(W/2+420,575); x.stroke();
+  x.fillStyle="#444"; x.font="32px Arial";
+  x.fillText("PRAVA YANGI ilovasida barcha mezonlarni bajarib,",W/2,640);
+  x.fillText("imtihonga tayyor deb topilganini tasdiqlaydi.",W/2,684);
+  // ko'rsatkichlar
+  const st=[["Yechilgan biletlar",`${r.finN}/${r.totalT}`],["To'g'ri javoblar",Math.round(r.acc*100)+"%"],["Sinov imtihonlari",`${r.passed}/3`],["Tayyorlik",r.score+"%"]];
+  st.forEach(([l,v],i)=>{ const cx=W/2+(i-1.5)*300;
+    x.fillStyle="#fff"; x.strokeStyle="#E3D6A8"; x.lineWidth=2; x.beginPath(); x.roundRect(cx-130,730,260,130,18); x.fill(); x.stroke();
+    x.fillStyle="#0B2E6E"; x.font="bold 48px Arial"; x.fillText(v,cx,800);
+    x.fillStyle="#6B7487"; x.font="24px Arial"; x.fillText(l,cx,838); });
+  // muhr
+  x.save(); x.translate(W-250,H-170); x.scale(0.85,0.85); x.fillStyle="#C9A227"; x.beginPath();
+  for(let i=0;i<24;i++){ const a=i*Math.PI/12, rr=i%2?92:104; x.lineTo(Math.cos(a)*rr,Math.sin(a)*rr); } x.closePath(); x.fill();
+  x.fillStyle="#FFF4CC"; x.beginPath(); x.arc(0,0,74,0,Math.PI*2); x.fill();
+  x.fillStyle="#8A6D12"; x.font="bold 26px Arial"; x.fillText("TAYYOR",0,-4); x.font="bold 42px Arial"; x.fillText("✓",0,40); x.restore();
+  // pastki qism
+  x.textAlign="left"; x.fillStyle="#333"; x.font="28px Arial";
+  x.fillText("Sana: "+date,140,H-200); x.fillText("Raqam: "+id,140,H-158);
+  x.fillStyle="#8A8F99"; x.font="22px Arial";
+  x.fillText("Bu rasmiy hujjat emas — PRAVA YANGI ilovasidagi natijalar asosida berilgan.",140,H-110);
+  return c.toDataURL("image/png");
+}
+function showCert(){
+  const r=readiness(); if (r.level!=="ok") return;
+  const url=certImage(r);
+  const m=document.createElement("div"); m.className="modal";
+  m.innerHTML=`<div class="sheet"><h3>🏅 Sertifikatingiz tayyor</h3><img class="cert-img" alt="Sertifikat"><p class="muted small">Telefonda rasm ustiga bosib turing va «Saqlash»ni tanlang.</p></div>`;
+  m.querySelector("img").src=url;
+  const a=document.createElement("a"); a.className="btn"; a.style.cssText="display:block;text-align:center;text-decoration:none"; a.textContent="⬇ PNG yuklab olish"; a.href=url; a.download="PRAVA_YANGI_sertifikat.png";
+  const cl=document.createElement("button"); cl.className="btn out"; cl.style.marginTop="8px"; cl.textContent="Yopish"; cl.onclick=()=>m.remove();
+  m.firstChild.append(a,cl); m.onclick=e=>{ if(e.target===m) m.remove(); };
+  document.body.append(m); notify("success");
+}
 function renderReady(){
   const r = readiness();
+  const ce=$("#rCert"); ce.classList.toggle("on", r.level==="ok");
+  ce.innerHTML = r.level==="ok"
+    ? `<div class="ic">🏅</div><div class="t"><b>Sertifikat tayyor!</b><small>Imtihonga tayyorligingiz haqidagi PNG sertifikat</small></div><button id="certBtn">Olish</button>`
+    : `<div class="ic">🔒</div><div class="t"><b>Sertifikat yopiq</b><small>Barcha 4 ta mezonni bajarsangiz, PNG sertifikat beriladi</small></div>`;
+  if ($("#certBtn")) $("#certBtn").onclick=()=>{ haptic(); showCert(); };
   $("#rHero").className = "rhero " + r.level;
   $("#rGauge").style.setProperty("--p", r.score); $("#rPctBig").textContent = r.score+"%";
   $("#rVerdict").textContent = r.level==="ok" ? "Tayyorsiz! ✅" : r.level==="mid" ? "Deyarli tayyorsiz" : "Hali erta";

@@ -8,32 +8,36 @@
 <style>
   /* ===== Ranglar: kunduzgi (default) va tungi rejim ===== */
   :root{
-    --navy:#092B68; --blue:#1A5FE0; --yellow:#FFC928;
-    --bg:#F2F5FB; --card:#FFFFFF; --card2:#F5F7FC; --line:#E3E8F1; --text:#0E1A33; --muted:#6B7487;
-    --soft:#E9F0FF; --soft-text:#1A5FE0; --chip:#FFFFFF; --nav:#FFFFFF; --navon:#DCE6FB;
-    --green:#1FA35A; --greenbg:#E3F7EB; --red:#E04848; --redbg:#FDECEC; --sel:#E8F0FF;
-    --shadow:0 4px 16px rgba(9,43,104,.07); --disabled:#B9C6DE;
-    --pro-bg:#FFF4D4; --pro-b:#704900; --pro-s:#80621D;
+    --navy:#0A2A66; --blue:#2563EB; --blue2:#4F8BFF; --yellow:#FFC23D; --amber:#F59E0B;
+    --bg:#EEF2FA; --card:#FFFFFF; --card2:#F3F6FC; --line:#E2E8F3; --text:#0B1530; --muted:#667189;
+    --soft:#E8EFFF; --soft-text:#2563EB; --chip:#FFFFFF; --nav:rgba(255,255,255,.86); --navon:#E3ECFF;
+    --green:#16A34A; --greenbg:#E6F7EC; --red:#E5484D; --redbg:#FDECEC; --sel:#E8EFFF;
+    --shadow:0 8px 24px -14px rgba(16,38,96,.35); --disabled:#B9C6DE;
+    --pro-bg:linear-gradient(120deg,#FFF6DA,#FFE7A6); --pro-b:#6B4600; --pro-s:#8A6512;
     --sheet:#FFFFFF; --overlay:rgba(9,20,45,.45);
+    --blob1:rgba(37,99,235,.16); --blob2:rgba(255,194,61,.18); --dot:rgba(10,42,102,.05);
   }
   [data-theme="dark"]{
-    --blue:#4C8DFF; --bg:#0F1623; --card:#18212F; --card2:#1F2A3B; --line:#2A3547; --text:#ECF1F8; --muted:#8C98AB;
-    --soft:#1F2F4D; --soft-text:#8DB4FF; --chip:#18212F; --nav:#131B28; --navon:#22345A;
-    --green:#4CD27E; --greenbg:#173826; --red:#FF6B6B; --redbg:#3A1E22; --sel:#1F2F4D;
-    --shadow:0 4px 16px rgba(0,0,0,.25); --disabled:#2E3A4E;
-    --pro-bg:#2C2513; --pro-b:#FFD566; --pro-s:#C9A95C;
-    --sheet:#18212F; --overlay:rgba(0,0,0,.6);
+    --blue:#5B8CFF; --blue2:#7FA7FF; --bg:#0B1220; --card:#141D2E; --card2:#1B263A; --line:#243149; --text:#EDF2FA; --muted:#8B97AD;
+    --soft:#1C2A47; --soft-text:#9DBBFF; --chip:#141D2E; --nav:rgba(20,29,46,.88); --navon:#22345A;
+    --green:#4ADE80; --greenbg:#123222; --red:#FF6B6B; --redbg:#3A1E22; --sel:#1C2A47;
+    --shadow:0 8px 24px -14px rgba(0,0,0,.6); --disabled:#2E3A4E;
+    --pro-bg:linear-gradient(120deg,#2B2410,#3A2E10); --pro-b:#FFD566; --pro-s:#C9A95C;
+    --sheet:#141D2E; --overlay:rgba(0,0,0,.6);
+    --blob1:rgba(91,140,255,.14); --blob2:rgba(255,194,61,.08); --dot:rgba(255,255,255,.035);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{transition:background .25s,color .25s}
-  body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:80px}
+  body{background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:104px;min-height:100vh;position:relative}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:radial-gradient(60% 40% at 100% 0%,var(--blob1),transparent 70%),radial-gradient(55% 35% at 0% 100%,var(--blob2),transparent 70%),radial-gradient(var(--dot) 1.2px,transparent 1.3px) 0 0/22px 22px}
   .wrap{max-width:560px;margin:0 auto;padding:14px 16px}
   .hidden{display:none!important}
   h2{font-size:22px;margin-bottom:4px}
   .muted{color:var(--muted)}
   .small{font-size:12px}
   /* Yuqori panel */
-  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
   .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;letter-spacing:-.3px}
   .brand i{font-style:normal;width:32px;height:32px;border-radius:10px;background:var(--navy);color:var(--yellow);display:grid;place-items:center;font-size:15px;font-weight:900}
   [data-theme="dark"] .brand i{background:var(--yellow);color:var(--navy)}
@@ -47,7 +51,7 @@
   .hero .logo span{font-size:32px}
   .hero:after{content:"";position:absolute;right:-50px;top:-50px;width:180px;height:180px;border-radius:50%;background:rgba(255,201,40,.18)}
   .hero:before{content:"";position:absolute;right:30px;bottom:-60px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07)}
-  .pro{display:flex;align-items:center;gap:12px;background:var(--pro-bg);border:1px solid var(--yellow);border-radius:18px;padding:14px;margin-top:12px;cursor:pointer}
+  .pro{display:flex;align-items:center;gap:12px;background:var(--pro-bg);border:1px solid color-mix(in srgb,var(--yellow) 70%,transparent);border-radius:20px;padding:14px 16px;margin-top:12px;cursor:pointer;box-shadow:var(--shadow)}
   .pro b{color:var(--pro-b);display:block}
   .pro small{color:var(--pro-s)}
   .pro .chev{margin-left:auto;color:var(--pro-b);font-size:22px}
@@ -58,10 +62,24 @@
   .feat b{margin-top:auto;font-size:16px}
   .feat small{color:var(--muted);font-size:12px}
   .sec{font-weight:800;font-size:17px;margin:22px 0 10px}
+  .sec2{display:flex;align-items:center;gap:10px;margin:22px 2px 10px;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+  .sec2::after{content:"";flex:1;height:1px;background:var(--line)}
+  .phead{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+  .phead .pi{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:24px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);flex:none}
+  .phead h2{margin:0;font-size:22px;line-height:1.15}
+  .phead p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .g3{grid-template-columns:repeat(3,1fr)!important;gap:10px!important;margin-top:0!important}
+  .g3 .feat{height:auto;min-height:112px;padding:12px 10px;align-items:flex-start;border-radius:20px}
+  .g3 .feat .ic{width:40px;height:40px;border-radius:13px;font-size:20px;margin-bottom:10px}
+  .g3 .feat b{margin-top:0;font-size:14px;line-height:1.2}
+  .g3 .feat small{font-size:11px;line-height:1.25;margin-top:2px}
+  .feat .ic.c1{background:color-mix(in srgb,#2563EB 14%,var(--card))}.feat .ic.c2{background:color-mix(in srgb,#8B5CF6 16%,var(--card))}
+  .feat .ic.c3{background:color-mix(in srgb,#0EA5E9 16%,var(--card))}.feat .ic.c4{background:color-mix(in srgb,#16A34A 15%,var(--card))}
+  .feat .ic.c5{background:color-mix(in srgb,#F59E0B 18%,var(--card))}.feat .ic.c6{background:color-mix(in srgb,#E5484D 15%,var(--card))}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{border:1px solid var(--line);background:var(--chip);border-radius:12px;padding:8px 15px;font-weight:700;color:var(--text);cursor:pointer;font-size:14px}
   .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
   .row{display:flex;align-items:center;gap:12px}
   .av{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--soft-text);font-weight:800;display:grid;place-items:center;flex:none}
   .row .t{flex:1;min-width:0}
@@ -92,12 +110,11 @@
   .btn:disabled{background:var(--disabled);color:rgba(255,255,255,.7)}
   .btn.out{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
   .btn.y{background:var(--yellow);color:#3d2b00}
-  nav{position:fixed;left:0;right:0;bottom:0;background:var(--nav);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
-  nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--muted);cursor:pointer;font-family:inherit}
-  nav button i{font-style:normal;font-size:20px;width:56px;border-radius:99px;padding:2px 0}
-  nav button.on{color:var(--text);font-weight:700}
-  nav button.on i{background:var(--navon)}
-  section[data-page="tickets"]{background:radial-gradient(120% 60% at 100% 0%,color-mix(in srgb,var(--blue) 14%,transparent),transparent 60%),radial-gradient(90% 50% at 0% 30%,color-mix(in srgb,var(--yellow) 12%,transparent),transparent 60%);margin:-14px -16px 0;padding:14px 16px 24px;min-height:100vh}
+  nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:536px;background:var(--nav);border:1px solid var(--line);border-radius:22px;display:flex;padding:6px;z-index:5;box-shadow:0 12px 30px -12px rgba(10,30,80,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;padding:6px 0;border-radius:16px;transition:background .2s,color .2s}
+  nav button i{font-style:normal;font-size:20px;line-height:1}
+  nav button.on{color:var(--blue);background:var(--navon);font-weight:800}
+  nav button.on i{background:none}
   .thero{background:linear-gradient(135deg,#0B2E6E 0%,#1A5FE0 60%,#3D8BFF 100%);color:#fff;border-radius:24px;padding:18px;position:relative;overflow:hidden;box-shadow:0 10px 30px -12px rgba(26,95,224,.6)}
   .thero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.08)}
   .thero::before{content:"";position:absolute;right:40px;bottom:-50px;width:110px;height:110px;border-radius:50%;background:rgba(255,201,40,.18)}
@@ -115,7 +132,7 @@
   .tleg span{display:flex;align-items:center;gap:5px}
   .tleg .d{width:10px;height:10px;border-radius:4px;display:inline-block;border:1.5px solid var(--line);background:var(--card)}
   .tleg .d.prog{background:#FFB020;border-color:#FFB020}.tleg .d.ok{background:#22A06B;border-color:#22A06B}.tleg .d.err{background:#E5484D;border-color:#E5484D}
-  .rdy{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;margin:12px 0;cursor:pointer;box-shadow:var(--shadow)}
+  .rdy{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;margin:0;cursor:pointer;box-shadow:var(--shadow)}
   .rdy .t{flex:1}.rdy .t b{display:block}.rdy .t small{color:var(--muted);font-size:12.5px}
   .rdy-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--blue) 12%,var(--card))}
   .rdy-pct{font-weight:800;font-size:18px;padding:6px 10px;border-radius:12px;background:var(--card2)}
@@ -201,18 +218,21 @@
   .ava{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--yellow),#FF9F1C);color:#3d2b00;display:grid;place-items:center;font-weight:900;font-size:20px;flex:none;overflow:hidden;background-size:cover;background-position:center}
   .hello b{font-size:18px;display:block;line-height:1.2}
   .hello small{color:var(--muted)}
-  .progress{background:linear-gradient(130deg,#092B68 0%,#1A5FE0 70%,#3C7BFF 100%);color:#fff;border-radius:26px;padding:20px;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden}
+  .hello .date{margin-left:auto;font-size:12px;font-weight:700;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+  .progress{background:linear-gradient(135deg,#0A2A66 0%,#1D4ED8 58%,#4F8BFF 100%);color:#fff;border-radius:26px;padding:20px;display:flex;gap:16px;align-items:center;position:relative;overflow:hidden;box-shadow:0 18px 36px -18px rgba(29,78,216,.75)}
+  .progress:before{content:"";position:absolute;left:-40px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07)}
   .progress:after{content:"";position:absolute;right:-60px;bottom:-70px;width:200px;height:200px;border-radius:50%;background:rgba(255,201,40,.16)}
   .progress .info{flex:1;position:relative;z-index:1}
   .progress .info small{color:rgba(255,255,255,.75);font-size:13px}
   .progress .info h3{font-size:20px;line-height:1.25;margin:4px 0 12px}
   .progress .go{border:0;background:var(--yellow);color:#2b1f00;font-weight:800;font-size:15px;border-radius:14px;padding:11px 16px;cursor:pointer;font-family:inherit}
   .ring{--p:0;width:92px;height:92px;border-radius:50%;flex:none;position:relative;z-index:1;background:conic-gradient(var(--yellow) calc(var(--p)*1%),rgba(255,255,255,.18) 0);display:grid;place-items:center}
-  .ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#123E95}
+  .ring:before{content:"";position:absolute;inset:9px;border-radius:50%;background:#173E9E}
   .ring span{position:relative;font-weight:900;font-size:22px}
   .ring span small{display:block;font-size:10px;font-weight:600;opacity:.75;text-align:center;margin-top:-3px}
   .minirow{display:flex;gap:10px;margin-top:12px}
-  .mini{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow)}
+  .mini{flex:1;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:11px 12px;box-shadow:var(--shadow)}
+  .mini span{font-size:15px;margin-right:4px}
   .mini b{font-size:18px;display:block}
   .mini small{color:var(--muted);font-size:12px}
   /* Kirish ekrani */
@@ -262,20 +282,33 @@
     <div class="hello">
       <div class="ava" id="hAva">?</div>
       <div><b id="hName">Salom!</b><small>Bugun ham mashq qilamizmi? 🚗</small></div>
+      <span class="date" id="hDate"></span>
     </div>
     <div class="progress">
       <div class="info">
-        <small>Tayyorgarlik darajasi</small>
-        <h3>Yo'l qoidalarini o'rganing va imtihondan o'ting</h3>
-        <button class="go" data-act="quiz">Testni boshlash →</button>
+        <small>Imtihonga tayyorlik</small>
+        <h3 id="hHead">Yo'l qoidalarini o'rganing va imtihondan o'ting</h3>
+        <button class="go" data-act="continue" id="hGo">Boshlash →</button>
       </div>
-      <div class="ring" id="hRing"><span id="hPct">0%<small>eng yaxshi</small></span></div>
+      <div class="ring" id="hRing"><span id="hPct">0%<small>tayyorlik</small></span></div>
     </div>
     <div class="minirow">
-      <div class="mini"><b id="hDone">0</b><small>Topshiriqlar</small></div>
-      <div class="mini"><b id="hQ">0</b><small>Savollar</small></div>
-      <div class="mini"><b id="hFav">0</b><small>Sevimlilar</small></div>
+      <div class="mini"><b><span>🎫</span><i id="hTk" style="font-style:normal">0</i></b><small>Yechilgan biletlar</small></div>
+      <div class="mini"><b><span>🎯</span><i id="hAcc" style="font-style:normal">—</i></b><small>To'g'ri javoblar</small></div>
+      <div class="mini"><b><span>❗</span><i id="hWr" style="font-style:normal">0</i></b><small>Xato savollar</small></div>
     </div>
+
+    <div class="sec2">Mashq qilish</div>
+    <div class="grid g3">
+      <button class="feat" data-go="tickets"><span class="ic c1">🎫</span><b>Biletlar</b><small id="hTkCnt">Bilet-bilet yeching</small></button>
+      <button class="feat" data-act="exam"><span class="ic c2">🎓</span><b>Imtihon</b><small>20–300 ta savol</small></button>
+      <button class="feat" data-act="quiz"><span class="ic c3">📝</span><b>Tezkor test</b><small>Aralash savollar</small></button>
+      <button class="feat" data-go="topics"><span class="ic c4">📚</span><b>Mavzular</b><small>Mavzu bo'yicha</small></button>
+      <button class="feat" data-go="signs"><span class="ic c5">🚦</span><b>Yo'l belgilari</b><small>Belgilarni o'rganing</small></button>
+      <button class="feat" data-act="wrong"><span class="ic c6">❗</span><b>Xatolarim</b><small id="wrongCnt">Xatolar ustida ishlash</small></button>
+    </div>
+
+    <div class="sec2">Natija va tayyorlik</div>
     <div class="rdy" data-go="ready" id="hReady">
       <div class="rdy-ic">🎯</div>
       <div class="t"><b>Imtihonga tayyormisiz?</b><small id="hReadyTxt">Natijalaringiz asosida hisoblaymiz</small></div>
@@ -283,14 +316,8 @@
     </div>
     <div class="pro" data-open="pro">
       <span style="font-size:28px">👑</span>
-      <div><b id="proTitle">PRAVA YANGI PRO</b><small>Premium imkoniyatlarni ko'ring</small></div>
+      <div><b id="proTitle">PRAVA YANGI PRO</b><small>3 kun · 7 kun · 1 oy tariflari</small></div>
       <span class="chev">›</span>
-    </div>
-    <div class="grid">
-      <button class="feat" data-act="quiz"><span class="ic">📝</span><b>Test ishlash</b><small>Bilimingizni sinang</small></button>
-      <button class="feat" data-act="exam"><span class="ic">🎓</span><b>Imtihon</b><small>20 · 100 · 200 · 300 ta savol</small></button>
-      <button class="feat" data-go="signs"><span class="ic">🚦</span><b>Yo'l belgilari</b><small>Belgilarni o'rganing</small></button>
-      <button class="feat" data-act="wrong"><span class="ic">❗</span><b>Xatolarim</b><small id="wrongCnt">Xato savollarni qayta ishlash</small></button>
     </div>
   </section>
 
@@ -298,14 +325,13 @@
   <!-- ============ BELGILAR ============ -->
   <!-- ============ MAVZULAR ============ -->
   <section data-page="topics" class="hidden">
-    <h2>Mavzular</h2>
-    <p class="muted" style="margin-bottom:12px">Mavzu yoki biletni tanlang — faqat shu savollar bo'yicha test boshlanadi.</p>
+    <div class="phead"><div class="pi">📚</div><div><h2>Mavzular</h2><p>Mavzuni tanlang — faqat shu mavzu savollari beriladi</p></div></div>
     <div id="topicList"></div>
   </section>
 
   <section data-page="signs" class="hidden">
-    <h2>Yo'l belgilari</h2>
-    <p class="muted" style="margin-bottom:12px">Boshlang'ich katalog. Tasvirlar sxematik; rasmiy tasvir va izohlar tekshirilgan materiallar bilan kengaytiriladi.</p>
+    <button class="back" data-go="home">← Orqaga</button>
+    <div class="phead"><div class="pi">🚦</div><div><h2>Yo'l belgilari</h2><p>Belgilar guruhlar bo'yicha katalogi</p></div></div>
     <div class="chips" id="grpChips" style="margin-bottom:12px"></div>
     <div id="signList"></div>
   </section>
@@ -344,12 +370,14 @@
   </section>
 
   <section data-page="stats" class="hidden">
-    <h2>Natijalar</h2>
+    <div class="phead"><div class="pi">📊</div><div><h2>Natijalar</h2><p>Profil, statistika va oxirgi urinishlar</p></div></div>
     <div class="card profile" style="margin-top:12px">
       <div class="ava" id="pAva">?</div>
       <div class="t" style="flex:1"><b id="pName"></b><small class="muted" id="pUser" data-notr></small></div>
       <button class="btn out hidden" id="logoutBtn" style="width:auto;padding:9px 14px;font-size:14px">Chiqish</button>
     </div>
+    <div class="card row clickable" data-go="ready" style="margin-top:0"><div class="av" style="font-size:20px">🎯</div>
+      <div class="t"><b>Imtihonga tayyorlik</b><small>Mezonlar, maslahatlar va sertifikat</small></div><span class="muted" style="font-size:22px">›</span></div>
     <div class="stats">
       <div class="stat"><div>✅</div><div class="v" id="sDone">0</div><div class="l">Topshiriqlar</div></div>
       <div class="stat"><div>🏆</div><div class="v" id="sBest">0%</div><div class="l">Eng yaxshi</div></div>
@@ -510,6 +538,7 @@ document.addEventListener("click", e=>{
   const o = e.target.closest("[data-open]"); if (o){ haptic(); go(o.dataset.open); return; }
   const a = e.target.closest("[data-act]"); if (a){ haptic();
     if (a.dataset.act==="exam") startExam();
+    else if (a.dataset.act==="continue") nextStep().run();
     else if (a.dataset.act==="wrong") S.wrong.length ? startCustom(QUESTIONS.filter(q=>S.wrong.includes(q.id)),"Xatolar") : toast("Hozircha xato savollar yo'q 👍");
     else startQuiz(); }
 });
@@ -654,16 +683,37 @@ function renderTickets(){
   $$("#ticketList [data-t]").forEach(el=>el.onclick=()=>{ haptic(); const n=+el.dataset.t; runQuiz(T[n], {title:`Bilet ${n}`, ticket:n}); });
 }
 
+function ticketMap(){
+  const T = {};
+  QUESTIONS.forEach(q => { const m = /^Bilet (\d+)$/.exec(q.topic); if (m) (T[+m[1]] = T[+m[1]] || []).push(q); });
+  return T;
+}
+// Eng mantiqiy keyingi qadam: chala bilet → yechilmagan bilet → tezkor test
+function nextStep(){
+  const T = ticketMap(), nums = Object.keys(T).map(Number).sort((a,b)=>a-b), tp = S.tp||{}, tr = S.tr||{};
+  const prog = nums.find(n => tp[n] && tp[n].some(x=>x!=null));
+  if (prog) return {label:"Davom ettirish →", head:`Bilet ${prog} chala qolgan — davom ettiring`, run:()=>runQuiz(T[prog], {title:`Bilet ${prog}`, ticket:prog})};
+  const nx = nums.find(n => !tr[n]);
+  if (nx) return {label:"Boshlash →", head: Object.keys(tr).length ? `Keyingi qadam: Bilet ${nx}` : "Birinchi biletdan boshlang", run:()=>runQuiz(T[nx], {title:`Bilet ${nx}`, ticket:nx})};
+  return {label:"Imtihon topshirish →", head:"Barcha biletlar yechilgan — imtihon topshiring", run:()=>startExam()};
+}
 function renderHome(){
   const u = S.user || {};
   $("#hName").textContent = u.first_name ? `Salom, ${u.first_name}!` : "Salom!";
   setAva($("#hAva"), u);
-  $("#hRing").style.setProperty("--p", S.best);
-  $("#hPct").firstChild.nodeValue = S.best + "%";
-  $("#hDone").textContent = S.completed; $("#hQ").textContent = QUESTIONS.length; $("#hFav").textContent = S.fav.length;
+  $("#hDate").textContent = new Date().toLocaleDateString("ru-RU",{day:"2-digit",month:"2-digit"});
+  const r = readiness();
+  $("#hRing").style.setProperty("--p", r.score);
+  $("#hPct").firstChild.nodeValue = r.score + "%";
+  $("#hTk").textContent = `${r.finN}/${r.totalT}`;
+  $("#hAcc").textContent = r.answered ? Math.round(r.acc*100)+"%" : "—";
+  $("#hWr").textContent = S.wrong.length;
+  $("#hTkCnt").textContent = `${r.totalT} ta bilet`;
+  const ns = nextStep(); $("#hGo").textContent = ns.label; $("#hHead").textContent = ns.head;
   $("#wrongCnt").textContent = S.wrong.length ? `${S.wrong.length} ta savol` : "Hozircha xato yo'q";
   renderReadyCard();
 }
+
 
 /* ---------- Belgilar (sxematik SVG) ---------- */
 const SVG = {

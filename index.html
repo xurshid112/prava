@@ -75,6 +75,10 @@
   .qimg svg{width:62%;max-width:230px;height:auto;position:relative;z-index:1}
   .qimg.wide{padding:14px 8px 26px}
   .qimg.wide svg{width:100%;max-width:440px}
+  .qimg.photo{padding:0;background:#0d1320;min-height:120px}
+  .qimg.photo img{width:100%;height:auto;display:block;-webkit-user-drag:none;pointer-events:none}
+  .after{margin:-4px 0 16px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+  .after img{width:100%;height:auto;display:block}
   .wm{position:absolute;right:12px;bottom:8px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#97a1b4;letter-spacing:.3px;z-index:2}
   .wm i{font-style:normal;width:18px;height:18px;border-radius:5px;background:#092B68;color:#FFC928;display:grid;place-items:center;font-size:10px;font-weight:900}
   .wm2{position:absolute;inset:0;display:grid;place-items:center;z-index:2;pointer-events:none}
@@ -236,7 +240,7 @@
   <!-- ============ MAVZULAR ============ -->
   <section data-page="topics" class="hidden">
     <h2>Mavzular</h2>
-    <p class="muted" style="margin-bottom:12px">Mavzuni tanlang — faqat shu mavzu savollari bo'yicha test boshlanadi.</p>
+    <p class="muted" style="margin-bottom:12px">Mavzu yoki biletni tanlang — faqat shu savollar bo'yicha test boshlanadi.</p>
     <div id="topicList"></div>
   </section>
 
@@ -306,6 +310,7 @@
     <div class="qimg hidden" id="qImg"></div>
     <div id="qAnswers"></div>
     <div class="expl hidden" id="qExpl"></div>
+    <div class="after hidden" id="qAfter"></div>
     <button class="btn" id="qBtn" disabled>Javobni tekshirish</button>
   </section>
 
@@ -415,16 +420,17 @@ document.addEventListener("click", e=>{
 if (tg && tg.BackButton) tg.BackButton.onClick(()=> go("home"));
 
 /* ---------- Bosh sahifa ---------- */
-const TOPIC_ICON = {"Ogohlantiruvchi belgilar":"⚠️","Taqiqlovchi belgilar":"⛔","Imtiyoz belgilari":"🔶","Buyuruvchi belgilar":"🔵","Axborot-ko'rsatkich belgilar":"ℹ️","Yo'l belgilari":"🚦","Svetofor":"🚥"};
+const TOPIC_ICON = {"__":"","Ogohlantiruvchi belgilar":"⚠️","Taqiqlovchi belgilar":"⛔","Imtiyoz belgilari":"🔶","Buyuruvchi belgilar":"🔵","Axborot-ko'rsatkich belgilar":"ℹ️","Yo'l belgilari":"🚦","Svetofor":"🚥"};
 function renderTopics(){
   const pool = poolFor(), topics = {};
   pool.forEach(q => (topics[q.topic] = topics[q.topic] || []).push(q));
-  const names = Object.keys(topics).sort((a,b)=>topics[b].length-topics[a].length);
+  const bn = t => { const m = /^Bilet (\d+)$/.exec(t); return m ? +m[1] : 0; };
+  const names = Object.keys(topics).sort((a,b)=> (bn(a)-bn(b)) || (topics[b].length-topics[a].length));
   $("#topicList").innerHTML = names.length ? names.map(t=>`
-    <div class="card row clickable" data-topic="${esc(t)}"><div class="av" style="font-size:20px">${TOPIC_ICON[t]||"📘"}</div>
+    <div class="card row clickable" data-topic="${esc(t)}"><div class="av" style="font-size:20px">${TOPIC_ICON[t]||(bn(t)?"🎫":"📘")}</div>
       <div class="t"><b>${esc(t)}</b><small>${topics[t].length} ta savol</small></div><span class="muted" style="font-size:22px">›</span></div>`).join("")
     : '<p class="muted">Savollar hali yo\'q.</p>';
-  $$("#topicList [data-topic]").forEach(el=>el.onclick=()=>{ haptic(); runQuiz(shuffle(topics[el.dataset.topic]), {title:el.dataset.topic}); });
+  $$("#topicList [data-topic]").forEach(el=>el.onclick=()=>{ haptic(); const t = el.dataset.topic; runQuiz(/^Bilet \d+$/.test(t) ? topics[t] : shuffle(topics[t]), {title:t}); });
 }
 function renderHome(){
   const u = S.user || {};
@@ -533,7 +539,11 @@ function renderQ(){
   $("#qText").textContent = q.question;
   const im = $("#qImg");
   if (q.image_svg){ im.innerHTML = `<svg viewBox="${q.image_vb||"0 0 300 236"}">${q.image_svg}</svg><div class="wm2"><span>PRAVA YANGI</span></div><div class="wm"><i>P</i>PRAVA YANGI</div>`; im.classList.add("wide"); im.classList.remove("hidden"); }
+  else if (q.image_url){ im.innerHTML = `<img src="${esc(q.image_url)}" alt="" decoding="async"><div class="wm"><i>P</i>PRAVA YANGI</div>`; im.classList.remove("wide"); im.classList.remove("hidden"); }
   else { im.innerHTML = q.image ? bigSign(q.image) : ""; im.classList.remove("wide"); im.classList.toggle("hidden", !(q.image && SVG[q.image])); }
+  im.classList.toggle("photo", !!q.image_url);
+  $("#qAfter").innerHTML = ""; $("#qAfter").classList.add("hidden");
+  const nx = Q.list[Q.i+1]; if (nx && nx.image_url){ const pre = new Image(); pre.src = nx.image_url; }
   $("#qAnswers").innerHTML = q.answers.map((a,i)=>`<button class="ans" data-i="${i}"><span class="L" data-notr>F${i+1}</span><span>${esc(a)}</span><span class="mk"></span></button>`).join("");
   $$("#qAnswers .ans").forEach(b=>b.onclick=()=>{ if(Q.checked) return; haptic(); Q.sel=+b.dataset.i;
     $$("#qAnswers .ans").forEach(x=>x.classList.toggle("sel", x===b)); $("#qBtn").disabled=false; });
@@ -642,6 +652,7 @@ $("#qBtn").onclick = ()=>{
     save();
     $("#qExpl").innerHTML = `<b>${ok?"✅ To'g'ri!":"❌ Noto'g'ri."}</b> ${esc(q.explanation)}`;
     $("#qExpl").classList.toggle("hidden", !SHOW_EXPL);
+    if (q.after_img){ $("#qAfter").innerHTML = `<img src="${esc(q.after_img)}" alt="" loading="lazy">`; $("#qAfter").classList.remove("hidden"); }
     $("#qBtn").textContent = last ? "Natijani ko'rish" : "Keyingi savol";
     // Imtihonda xato chegarasidan oshsa — tugatiladi
     if (Q.exam && Q.wrongNow.length > EXAM_MAX_ERR){ $("#qBtn").textContent = "Natijani ko'rish"; Q.forceEnd = true; }
@@ -698,7 +709,7 @@ async function boot(){
 document.readyState==="loading" ? document.addEventListener("DOMContentLoaded", boot) : boot();
 </script>
 <!-- Zaxira nusxa: questions.json / signs.json o'qilmasa (masalan, fayl to'g'ridan-to'g'ri ochilganda) shu ishlatiladi -->
-<script type="application/json" id="fbQ">[{"id": 4, "category": "ALL", "topic": "Ogohlantiruvchi belgilar", "image": "rail_single", "question": "Ushbu yo'l belgisi nima haqida ogohlantiradi?", "answers": ["Shlagbaumsiz bir izli temir yo'l kesishmasi borligi haqida", "Shlagbaumsiz ikki va undan ko'p izli temir yo'l kesishmasi borligi haqida", "Shlagbaumli temir yo'l kesishmasiga yaqinlashilayotgani haqida"], "correct": 0, "explanation": "Bitta \"X\" shaklidagi belgi shlagbaum bilan jihozlanmagan bir izli temir yo'l kesishmasini bildiradi. Ikki va undan ortiq izli kesishmada belgi qo'sh (ikki qavatli) bo'ladi.", "demo": false}, {"id": 5, "category": "ALL", "topic": "Ogohlantiruvchi belgilar", "image": "ped_warn", "question": "Mazkur yo'l belgisi nimani bildiradi?", "answers": ["Oldinda trotuar yoki piyodalar yo'lkasi borligini", "Oldinda piyodalar o'tish joyi borligini", "Piyodalar harakati taqiqlanganini"], "correct": 1, "explanation": "Qizil hoshiyali uchburchak ichidagi zebra ustida yurgan odam tasviri oldinda piyodalar o'tish joyi borligidan ogohlantiradi. Tezlikni pasaytirib, piyodalarga yo'l berishga tayyor turing.", "demo": false}]</script>
+<script type="application/json" id="fbQ">[]</script>
 <script type="application/json" id="fbS">[{"id": "s1", "symbol": "⛔", "name": "Kirish taqiqlangan", "group": "Taqiqlovchi", "description": "Ushbu yo'nalishda transport vositalarining kirishi taqiqlanadi.", "icon": "no_entry"}, {"id": "s2", "symbol": "🛑", "name": "STOP — to'xtamasdan o'tish taqiqlangan", "group": "Imtiyoz", "description": "Haydovchi belgi oldida to'liq to'xtashi va yo'l berishi kerak.", "icon": "stop"}, {"id": "s3", "symbol": "🚸", "name": "Bolalar", "group": "Ogohlantiruvchi", "description": "Bolalar paydo bo'lishi mumkin bo'lgan yo'l qismi haqida ogohlantiradi.", "icon": "children"}, {"id": "s4", "symbol": "🚶", "name": "Piyodalar o'tish joyi", "group": "Axborot-ko'rsatkich", "description": "Piyodalar o'tish joyini bildiradi.", "icon": "crosswalk"}, {"id": "s5", "symbol": "🅿️", "name": "Avtoturargoh", "group": "Axborot-ko'rsatkich", "description": "Transport vositalarini to'xtab turish joyini bildiradi.", "icon": "parking"}, {"id": "s6", "symbol": "⚠️", "name": "Xavfli burilish", "group": "Ogohlantiruvchi", "description": "Oldinda yo'lning xavfli burilishi borligini bildiradi.", "icon": "curve"}, {"id": "s7", "symbol": "🚫", "name": "Quvib o'tish taqiqlangan", "group": "Taqiqlovchi", "description": "Belgi amal qiladigan hududda quvib o'tish taqiqlanadi.", "icon": "no_overtake"}, {"id": "s8", "symbol": "↔️", "name": "Ikki tomonlama harakat", "group": "Ogohlantiruvchi", "description": "Oldinda ikki tomonlama harakatlanish yo'li borligini bildiradi.", "icon": "two_way"}, {"id": "s9", "symbol": "✖️", "name": "Bir izli temir yo'l", "group": "Ogohlantiruvchi", "description": "Shlagbaum bilan jihozlanmagan bir izli temir yo'l kesishmasini bildiradi.", "icon": "rail_single"}, {"id": "s10", "symbol": "🚸", "name": "Piyodalar o'tish joyi (ogohlantirish)", "group": "Ogohlantiruvchi", "description": "Oldinda piyodalar o'tish joyi borligidan ogohlantiradi.", "icon": "ped_warn"}]</script>
 </body>
 </html>

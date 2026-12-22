@@ -667,14 +667,14 @@ const EXAM_TYPES = [20, 100, 200, 300];
 function startExam(){
   const pool = poolFor();
   const btns = EXAM_TYPES.filter(n=>n<=pool.length).map(n=>[
-    `${n===20?"Rasmiy · ":""}${n} ta savol · ${Math.round(n*1.25)} daqiqa`, ()=>startExamN(n)]);
+    `${n===20?"Rasmiy (haqiqiydek) · ":""}${n} ta savol · ${Math.round(n*1.25)} daqiqa`, ()=>startExamN(n)]);
   if (!btns.length) return sheet("Imtihon bazasi tayyorlanmoqda", `Hozir bazada ${pool.length} ta savol bor.`);
   btns.push(["Bekor qilish", null]);
-  sheet("Sinov imtihoni", "Savollar sonini tanlang. Har 10 ta savolga 1 ta xato qilish mumkin, undan oshsa imtihon to'xtatiladi.", btns);
+  sheet("Sinov imtihoni", "Savollar sonini tanlang. Har 10 ta savolga 1 ta xato qilish mumkin, undan oshsa imtihon to'xtatiladi. Rasmiy imtihonda javob haqiqiy imtihondagidek ikki bosqichda belgilanadi: avval tanlaysiz, keyin tasdiqlaysiz.", btns);
 }
 function startExamN(n){
   const pool = poolFor();
-  runQuiz(shuffle(pool).slice(0,n), {title:`Imtihon · ${n}`, exam:true, maxErr:Math.floor(n/10), minutes:Math.round(n*1.25)});
+  runQuiz(shuffle(pool).slice(0,n), {title: n===20 ? "Rasmiy imtihon" : `Imtihon · ${n}`, exam:true, real:n===20, maxErr:Math.floor(n/10), minutes:Math.round(n*1.25)});
 }
 function startCustom(list, name){
   if (!list.length) return toast("Savollar yo'q");
@@ -715,11 +715,15 @@ function renderQ(){
   $("#qAfter").innerHTML = ""; $("#qAfter").classList.add("hidden");
   const nx = Q.list[Q.i+1]; if (nx && nx.image_url){ const pre = new Image(); pre.src = nx.image_url; }
   $("#qAnswers").innerHTML = q.answers.map((a,i)=>`<button class="ans" data-i="${i}"><span class="L" data-notr>F${i+1}</span><span>${esc(a)}</span><span class="mk"></span></button>`).join("");
-  $$("#qAnswers .ans").forEach(b=>b.onclick=()=>{ if(Q.checked) return; haptic(); Q.sel=+b.dataset.i; checkQ(); });
+  $$("#qAnswers .ans").forEach(b=>b.onclick=()=>{ if(Q.checked) return; haptic(); const i=+b.dataset.i;
+    // Rasmiy imtihon: 1-bosish belgilaydi, 2-bosish (yoki tugma) tasdiqlaydi
+    if (Q.real && Q.sel!==i){ Q.sel=i; $$("#qAnswers .ans").forEach(x=>x.classList.toggle("sel", x===b));
+      $("#qBtn").disabled=false; $("#qBtn").textContent="✔ Javobni tasdiqlash"; return; }
+    Q.sel=i; checkQ(); });
   $("#qExpl").classList.add("hidden");
   Q.ans = Q.ans || [];
   if (Q.ans[Q.i]!=null){ Q.sel = Q.ans[Q.i]; paintQ(); }
-  else { Q.checked = false; Q.sel = null; $("#qBtn").disabled = true; $("#qBtn").textContent = "Javobni tanlang"; }
+  else { Q.checked = false; Q.sel = null; $("#qBtn").disabled = true; $("#qBtn").textContent = Q.real ? "Javobni tanlang, so'ng tasdiqlang" : "Javobni tanlang"; }
   $$("#qNums .qn").forEach((el,k)=>el.onclick=()=>{ haptic(); clearTimeout(Q.auto); Q.i=k; renderQ(); });
   window.scrollTo(0,0);
 }
@@ -846,7 +850,9 @@ $("#qStar").onclick = ()=>{
   $("#qStar").textContent = S.fav.includes(id) ? "★" : "☆"; save();
   toast(S.fav.includes(id) ? "Sevimlilarga qo'shildi" : "Sevimlilardan olindi");
 };
-$("#qBtn").onclick = ()=>{ if (Q && Q.checked){ haptic(); nextQ(); } };
+$("#qBtn").onclick = ()=>{ if (!Q) return;
+  if (!Q.checked && Q.real && Q.sel!=null){ haptic(); checkQ(); return; }
+  if (Q.checked){ haptic(); nextQ(); } };
 document.addEventListener("keydown", e=>{
   if (page!=="quiz" || !Q) return;
   const m = /^F([1-9])$/.exec(e.key);

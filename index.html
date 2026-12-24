@@ -326,8 +326,8 @@
     <div class="sec2">O'rganish</div>
     <div class="grid g3">
       <button class="feat" data-go="avto"><span class="ic c4">🚗</span><b>Avtodrom</b><small>Mashqlar sxemasi</small></button>
-      <button class="feat" data-go="videos"><span class="ic c2">🎬</span><b>Video darslar</b><small>Tez orada</small></button>
-      <button class="feat" data-act="voice"><span class="ic c3">🔊</span><b>Ovozli o'qish</b><small id="voiceSt">O'chiq</small></button>
+      <button class="feat" data-go="videos"><span class="ic c2">🎬</span><b>Video darslar</b><small id="videoSt">👑 PRO</small></button>
+      <button class="feat" data-act="tahlil"><span class="ic c3">🎧</span><b>Audio tahlil</b><small id="tahlilSt">👑 PRO</small></button>
     </div>
 
     <div class="sec2">Natija va tayyorlik</div>
@@ -411,6 +411,8 @@
     <ul class="chk">
       <li>To'liq mavzuli testlar va kengaytirilgan savollar bazasi</li>
       <li>Cheksiz imtihon mashqlari</li>
+      <li>🎧 Audio test tahlil — savollar ovozli tushuntiriladi</li>
+      <li>🎬 Video darslar — yopiq kanalda</li>
       <li>Xatolar bo'yicha batafsil tushuntirish</li>
       <li>Reklamasiz foydalanish</li>
       <li>Sevimli va xato savollarni alohida mashq qilish</li>
@@ -440,6 +442,13 @@
     <div id="axBody"></div>
   </section>
 
+  <!-- ============ AUDIO TAHLIL (PRO) ============ -->
+  <section data-page="tahlil" class="hidden">
+    <button class="back" data-go="home">← Orqaga</button>
+    <div class="phead"><div class="pi">🎧</div><div><h2>Audio test tahlil</h2><p>Savollar ovozli tushuntiriladi · PRO</p></div></div>
+    <div id="thBody"></div>
+  </section>
+
   <!-- ============ VIDEO DARSLAR ============ -->
   <section data-page="videos" class="hidden">
     <button class="back" data-go="home">← Orqaga</button>
@@ -452,7 +461,6 @@
     <div class="qhead">
       <button class="iconbtn" id="qBack" aria-label="Orqaga">‹</button>
       <div class="qmid"><span id="qTitle"></span><small id="qCount"></small></div>
-      <button class="iconbtn say" id="qSay" aria-label="Ovozli o'qish">🔊</button>
       <button class="iconbtn star" id="qStar" aria-label="Sevimli">☆</button>
     </div>
     <div class="qnums" id="qNums"></div>
@@ -462,6 +470,7 @@
     <div id="qAnswers"></div>
     <div class="expl hidden" id="qExpl"></div>
     <div class="after hidden" id="qAfter"></div>
+    <div class="hidden" id="qTahlil" style="margin:0 0 12px"></div>
     <button class="btn" id="qBtn" disabled>Javobni tekshirish</button>
   </section>
 
@@ -570,6 +579,7 @@ function go(p){
   if (p==="ready") renderReady();
   if (p==="avto") renderAvto();
   if (p==="videos") renderVideos();
+  if (p==="tahlil") renderTahlil();
   if (p!=="quiz") stopSpeak();
 }
 document.addEventListener("click", e=>{
@@ -579,7 +589,7 @@ document.addEventListener("click", e=>{
     if (a.dataset.act==="exam") startExam();
     else if (a.dataset.act==="continue") nextStep().run();
     else if (a.dataset.act==="fav") S.fav.length ? startCustom(QUESTIONS.filter(q=>S.fav.includes(q.id)),"Sevimlilar") : toast("Hozircha sevimli savollar yo'q ⭐");
-    else if (a.dataset.act==="voice"){ S.voice=!S.voice; save(); renderVoiceSt(); toast(S.voice ? "🔊 Savollar avtomatik o'qiladi" : "🔇 Ovozli o'qish o'chirildi"); if (S.voice) voiceCheck(); }
+    else if (a.dataset.act==="tahlil") go("tahlil");
     else if (a.dataset.act==="wrong") S.wrong.length ? startCustom(QUESTIONS.filter(q=>S.wrong.includes(q.id)),"Xatolar") : toast("Hozircha xato savollar yo'q 👍");
     else startQuiz(); }
 });
@@ -737,7 +747,8 @@ function nextStep(){
 }
 
 function renderHome(){
-  renderVoiceSt();
+  const ts=$("#tahlilSt"); if (ts) ts.textContent = isPro() ? "Ochiq ✅" : "👑 PRO";
+  const vs=$("#videoSt"); if (vs) vs.textContent = isPro() ? "Ochiq ✅" : "👑 PRO";
   const u = S.user || {};
   $("#hName").textContent = u.first_name ? `Salom, ${u.first_name}!` : "Salom!";
   setAva($("#hAva"), u);
@@ -884,7 +895,7 @@ function renderQ(){
   else { Q.checked = false; Q.sel = null; $("#qBtn").disabled = true; $("#qBtn").textContent = Q.real ? "Javobni tanlang, so'ng tasdiqlang" : "Javobni tanlang"; }
   $$("#qNums .qn").forEach((el,k)=>el.onclick=()=>{ haptic(); clearTimeout(Q.auto); Q.i=k; renderQ(); });
   window.scrollTo(0,0);
-  if (S.voice && Q.ans[Q.i]==null) setTimeout(()=>{ if (page==="quiz" && Q && Q.list[Q.i]===q) speakQ(q,false); }, 250);
+  $("#qTahlil").classList.add("hidden"); $("#qTahlil").innerHTML = "";
 }
 // Javoblangan savolni bo'yash (qayta ko'rishda ham)
 function paintQ(){
@@ -896,6 +907,7 @@ function paintQ(){
   $("#qExpl").innerHTML = `<b>${ok?"✅ To'g'ri!":"❌ Noto'g'ri."}</b> ${esc(q.explanation)}`;
   $("#qExpl").classList.toggle("hidden", !SHOW_EXPL);
   if (q.after_img){ $("#qAfter").innerHTML = `<img src="${esc(q.after_img)}" alt="" loading="lazy">`; $("#qAfter").classList.remove("hidden"); }
+  showTahlilBtn(q);
   const allDone = Q.list.every((_,k)=>Q.ans[k]!=null);
   $("#qBtn").disabled = false;
   $("#qBtn").textContent = (allDone || Q.forceEnd) ? "Natijani ko'rish" : "Keyingi savol";
@@ -924,44 +936,57 @@ function nextQ(){
   finish();
 }
 $("#qBack").onclick = ()=>{ haptic(); go(Q && Q.back ? Q.back : "home"); };
-$("#qSay").onclick = ()=>{ haptic(); if (!Q) return; if ($("#qSay").classList.contains("on")) return stopSpeak(); speakQ(Q.list[Q.i], true); };
-/* ---------- Ovozli o'qish ---------- */
-// Savolga "audio":"audio/123.mp3" qo'shilsa — o'sha yozuv (masalan, o'z ovozingiz) ijro etiladi.
-// Aks holda telefonning o'z ovozi ishlatiladi: o'zbekcha ovoz bo'lsa o'zbekcha, bo'lmasa ruscha ovoz kirillchani o'qiydi.
-let VOICES = [], AUD = null;
-function loadVoices(){ try{ VOICES = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ VOICES = []; } }
-if (window.speechSynthesis){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
-function sayOn(on){ const b = $("#qSay"); if (b) b.classList.toggle("on", !!on); }
-function stopSpeak(){
-  try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){}
-  if (AUD){ try{ AUD.pause(); }catch(e){} AUD = null; }
-  sayOn(false);
+
+/* ---------- Audio test tahlil (PRO) ---------- */
+// Savolga "tahlil":"audio/12.mp3" qo'shilsa, javobdan keyin o'sha audio tushuntirish chiqadi.
+// PRO obunachilar: to'lov ulanguncha Telegram ID'lari shu ro'yxatga qo'lda qo'shiladi.
+const PRO_USERS = [];
+function isPro(){ return !!(S.user && PRO_USERS.includes(+S.user.id)); }
+let AUD = null;
+function stopSpeak(){ if (AUD){ try{ AUD.pause(); }catch(e){} AUD = null; } }
+function proLock(){
+  sheet("👑 Audio tahlil — PRO uchun",
+    "Har bir savolning ovozli tushuntirishi: nega aynan shu javob to'g'ri va qaysi qoidaga asoslangan. Bu bo'lim PRO obunachilari uchun ochiq.",
+    [["👑 PRO tariflarini ko'rish", ()=>go("pro")], ["Keyinroq", null]]);
 }
-function noVoice(){
-  sheet("🔇 Ovoz topilmadi", "Bu telefonda ovozli o'qish ishlamadi. Telefon sozlamalarida «Matnni nutqqa aylantirish» (Google TTS) yoqilganini tekshiring yoki ilovani brauzerda oching. Tez orada savollar o'zimizning ovozli yozuvlarimiz bilan ham qo'shiladi.");
-}
-function voiceCheck(){ loadVoices(); setTimeout(()=>{ loadVoices(); if (!window.speechSynthesis || !VOICES.length) noVoice(); }, 600); }
-function renderVoiceSt(){ const el = $("#voiceSt"); if (el) el.textContent = S.voice ? "Yoqilgan" : "O'chiq"; }
-function speakQ(q, manual){
+function playTahlil(q, box){
   stopSpeak();
-  if (!q) return;
-  if (q.audio){
-    AUD = new Audio(q.audio); sayOn(true);
-    AUD.onended = AUD.onerror = ()=>sayOn(false);
-    AUD.play().catch(()=>{ sayOn(false); if (manual) toast("Audio ijro etilmadi"); });
+  box.innerHTML = `<audio controls autoplay preload="auto" src="${esc(q.tahlil)}" style="width:100%"></audio>`;
+  AUD = box.querySelector("audio");
+  AUD.play().catch(()=>{});
+}
+function showTahlilBtn(q){
+  const el = $("#qTahlil");
+  if (!q.tahlil || Q.real || Q.exam){ el.classList.add("hidden"); el.innerHTML = ""; return; }
+  el.classList.remove("hidden");
+  el.innerHTML = `<button class="btn out" id="thBtn">🎧 Audio tahlilni tinglash ${isPro() ? "" : "· 👑 PRO"}</button><div id="thPlay" style="margin-top:8px"></div>`;
+  $("#thBtn").onclick = ()=>{ haptic(); clearTimeout(Q.auto);
+    if (!isPro()) return proLock();
+    playTahlil(q, $("#thPlay")); };
+}
+function renderTahlil(){
+  const box = $("#thBody");
+  if (!isPro()){
+    box.innerHTML = `<div class="card" style="text-align:center;padding:24px 16px">
+      <div style="font-size:44px">🔒</div>
+      <h3 style="margin:8px 0 6px">Bu bo'lim PRO obunachilari uchun</h3>
+      <p class="muted" style="margin:0 0 14px">Har bir test savoli ovozli tahlil qilinadi: to'g'ri javob, qaysi qoida va qanday eslab qolish. Javob bergandan so'ng shu yerning o'zida tinglaysiz.</p>
+      <button class="btn y" data-open="pro">👑 PRO tariflarini ko'rish</button>
+    </div>`;
     return;
   }
-  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance){ if (manual) noVoice(); return; }
-  loadVoices();
-  if (!VOICES.length){ if (manual) noVoice(); return; }
-  let text = q.question + ". " + q.answers.map((a,i)=>`F${i+1}. ${a}`).join(". ");
-  const uz = VOICES.find(v=>/^uz/i.test(v.lang)), ru = VOICES.find(v=>/^ru/i.test(v.lang));
-  let voice = uz, lng = "uz-UZ";
-  if (!uz && ru){ voice = ru; lng = "ru-RU"; text = toCyr(text); }
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = lng; if (voice) u.voice = voice; u.rate = 0.95;
-  u.onend = u.onerror = ()=>sayOn(false);
-  sayOn(true); speechSynthesis.speak(u);
+  const list = QUESTIONS.filter(q=>q.tahlil);
+  if (!list.length){
+    box.innerHTML = `<div class="card" style="text-align:center;padding:24px 16px"><div style="font-size:44px">🎧</div>
+      <h3 style="margin:8px 0 6px">Audio tahlillar tez orada</h3>
+      <p class="muted" style="margin:0">Savollarning ovozli tahlillari yozilmoqda. Tayyor bo'lganlari shu yerda va test paytida chiqadi.</p></div>`;
+    return;
+  }
+  box.innerHTML = list.map((q,k)=>`<div class="card" style="margin-bottom:10px">
+      <b style="display:block;margin-bottom:6px">${k+1}. ${esc(q.question)}</b>
+      <small class="muted" style="display:block;margin-bottom:8px">✅ ${esc(q.answers[q.correct])}</small>
+      <button class="btn out" data-th="${q.id}">🎧 Tinglash</button><div class="thp" style="margin-top:8px"></div></div>`).join("");
+  $$("#thBody [data-th]").forEach(b=>b.onclick=()=>{ haptic(); const q = QUESTIONS.find(x=>x.id==b.dataset.th); playTahlil(q, b.nextElementSibling); });
 }
 
 /* ---------- Video darslar ---------- */
@@ -976,6 +1001,15 @@ function openTG(url){
 }
 function renderVideos(){
   const box = $("#vidList");
+  if (!isPro()){
+    box.innerHTML = `<div class="card" style="text-align:center;padding:24px 16px">
+      <div style="font-size:44px">🔒</div>
+      <h3 style="margin:8px 0 6px">Video darslar PRO obunachilari uchun</h3>
+      <p class="muted" style="margin:0 0 14px">Yo'l harakati qoidalari, murakkab savollar va avtodrom mashqlari bo'yicha video darslar. Ular yopiq Telegram kanalimizda joylanadi va faqat PRO obunachilarga ochiladi.</p>
+      <button class="btn y" data-open="pro">👑 PRO tariflarini ko'rish</button>
+    </div>`;
+    return;
+  }
   if (!VIDEOS.length){
     box.innerHTML = `<div class="card" style="text-align:center;padding:26px 16px">
       <div style="font-size:44px">🎬</div>

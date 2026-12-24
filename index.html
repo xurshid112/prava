@@ -43,6 +43,19 @@
   [data-theme="dark"] .brand i{background:var(--yellow);color:var(--navy)}
   .brand span{color:var(--blue)}
   @media (max-width:430px){ .brand{font-size:17px;gap:6px} .brand i{width:30px;height:30px} .langseg button{padding:8px 9px} .topbar .iconbtn{width:40px;height:40px} }
+  .say.on{background:var(--blue)!important;color:#fff!important}
+  .avlist .card{margin-bottom:10px}
+  .scene{background:#CFE3C6;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);position:relative}
+  [data-theme=dark] .scene{background:#1E3326}
+  .scene svg{display:block;width:100%;height:auto}
+  .scene .cap{background:#0F1E3A;color:#fff;font-size:13px;font-weight:700;padding:9px 12px;text-align:center;min-height:36px;display:flex;align-items:center;justify-content:center;line-height:1.3}
+  .steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{counter-increment:s;position:relative;padding:10px 0 10px 40px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
+  .steps li:last-child{border-bottom:0}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:9px;width:28px;height:28px;border-radius:9px;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+  .errs li{padding:6px 0;font-size:15px;line-height:1.4}
+  .note{background:color-mix(in srgb,#F59E0B 14%,var(--card));border:1px solid color-mix(in srgb,#F59E0B 40%,var(--line));border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4;margin:12px 0}
+  .vcard .av{font-size:22px}
   .tbadge{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.6px;color:#8A5A00;background:#FFE7A6;border:1px solid #F5C451;border-radius:8px;padding:2px 6px;margin-left:2px}
   .iconbtn{margin-left:auto;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:19px;display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
   .iconbtn + .iconbtn{margin-left:0}
@@ -310,6 +323,13 @@
       <button class="feat" data-act="fav"><span class="ic c1">⭐</span><b>Sevimlilar</b><small>Saqlangan savollar</small></button>
     </div>
 
+    <div class="sec2">O'rganish</div>
+    <div class="grid g3">
+      <button class="feat" data-go="avto"><span class="ic c4">🚗</span><b>Avtodrom</b><small>Mashqlar sxemasi</small></button>
+      <button class="feat" data-go="videos"><span class="ic c2">🎬</span><b>Video darslar</b><small>Tez orada</small></button>
+      <button class="feat" data-act="voice"><span class="ic c3">🔊</span><b>Ovozli o'qish</b><small id="voiceSt">O'chiq</small></button>
+    </div>
+
     <div class="sec2">Natija va tayyorlik</div>
     <div class="rdy" data-go="ready" id="hReady">
       <div class="rdy-ic">🎯</div>
@@ -407,11 +427,32 @@
     <p class="muted small" style="margin-top:10px">To'lov hali ulanmagan: bu sahifa hech qanday pul yechmaydi. Tariflar belgilangach, to'lov Telegram orqali qo'shiladi.</p>
   </section>
 
+  <!-- ============ AVTODROM ============ -->
+  <section data-page="avto" class="hidden">
+    <button class="back" data-go="home">← Orqaga</button>
+    <div class="phead"><div class="pi">🚗</div><div><h2>Avtodrom</h2><p>Amaliy imtihon mashqlari: sxema, qadamlar, xatolar</p></div></div>
+    <div class="avlist" id="avList"></div>
+    <button class="btn" id="avTestAll" style="margin-top:6px">📝 Avtodrom bo'yicha test</button>
+    <div class="note">⚠️ Mashqlar tartibi va talablari imtihon markaziga qarab biroz farq qilishi mumkin. Aniq qoidalarni avtomaktab ustozingizdan so'rang.</div>
+  </section>
+  <section data-page="avtoEx" class="hidden">
+    <button class="back" data-go="avto">← Avtodrom</button>
+    <div id="axBody"></div>
+  </section>
+
+  <!-- ============ VIDEO DARSLAR ============ -->
+  <section data-page="videos" class="hidden">
+    <button class="back" data-go="home">← Orqaga</button>
+    <div class="phead"><div class="pi">🎬</div><div><h2>Video darslar</h2><p>Qoidalar va avtodrom bo'yicha video tushuntirishlar</p></div></div>
+    <div id="vidList"></div>
+  </section>
+
   <!-- ============ TEST ============ -->
   <section data-page="quiz" class="hidden">
     <div class="qhead">
       <button class="iconbtn" id="qBack" aria-label="Orqaga">‹</button>
       <div class="qmid"><span id="qTitle"></span><small id="qCount"></small></div>
+      <button class="iconbtn say" id="qSay" aria-label="Ovozli o'qish">🔊</button>
       <button class="iconbtn star" id="qStar" aria-label="Sevimli">☆</button>
     </div>
     <div class="qnums" id="qNums"></div>
@@ -527,6 +568,9 @@ function go(p){
   if (p==="stats") renderStats();
   if (p==="topics") renderTopics();
   if (p==="ready") renderReady();
+  if (p==="avto") renderAvto();
+  if (p==="videos") renderVideos();
+  if (p!=="quiz") stopSpeak();
 }
 document.addEventListener("click", e=>{
   const g = e.target.closest("[data-go]"); if (g){ haptic(); go(g.dataset.go); return; }
@@ -535,6 +579,7 @@ document.addEventListener("click", e=>{
     if (a.dataset.act==="exam") startExam();
     else if (a.dataset.act==="continue") nextStep().run();
     else if (a.dataset.act==="fav") S.fav.length ? startCustom(QUESTIONS.filter(q=>S.fav.includes(q.id)),"Sevimlilar") : toast("Hozircha sevimli savollar yo'q ⭐");
+    else if (a.dataset.act==="voice"){ S.voice=!S.voice; save(); renderVoiceSt(); toast(S.voice ? "🔊 Savollar avtomatik o'qiladi" : "🔇 Ovozli o'qish o'chirildi"); if (S.voice) voiceCheck(); }
     else if (a.dataset.act==="wrong") S.wrong.length ? startCustom(QUESTIONS.filter(q=>S.wrong.includes(q.id)),"Xatolar") : toast("Hozircha xato savollar yo'q 👍");
     else startQuiz(); }
 });
@@ -692,6 +737,7 @@ function nextStep(){
 }
 
 function renderHome(){
+  renderVoiceSt();
   const u = S.user || {};
   $("#hName").textContent = u.first_name ? `Salom, ${u.first_name}!` : "Salom!";
   setAva($("#hAva"), u);
@@ -809,6 +855,8 @@ function tick(){
 }
 function renderQ(){
   const q = Q.list[Q.i], n = Q.list.length;
+  stopSpeak();
+  $("#qStar").style.visibility = Q.noTrack ? "hidden" : "";
   if (!Q.exam) $("#qTitle").textContent = Q.title;
   $("#qCount").textContent = Q.exam ? `${Q.title} · ${Q.i+1}/${n}` : `Savol ${Q.i+1} / ${n}`;
   Q.res = Q.res || [];
@@ -836,6 +884,7 @@ function renderQ(){
   else { Q.checked = false; Q.sel = null; $("#qBtn").disabled = true; $("#qBtn").textContent = Q.real ? "Javobni tanlang, so'ng tasdiqlang" : "Javobni tanlang"; }
   $$("#qNums .qn").forEach((el,k)=>el.onclick=()=>{ haptic(); clearTimeout(Q.auto); Q.i=k; renderQ(); });
   window.scrollTo(0,0);
+  if (S.voice && Q.ans[Q.i]==null) setTimeout(()=>{ if (page==="quiz" && Q && Q.list[Q.i]===q) speakQ(q,false); }, 250);
 }
 // Javoblangan savolni bo'yash (qayta ko'rishda ham)
 function paintQ(){
@@ -859,7 +908,7 @@ function checkQ(){
   Q.res[Q.i] = ok ? "ok" : "bad";
   $$("#qNums .qn")[Q.i].classList.add(ok ? "ok" : "bad");
   if (ok){ Q.score++; notify("success"); if (Q.practice) S.wrong = S.wrong.filter(x=>x!==q.id); }
-  else { notify("error"); Q.wrongNow.push(q.id); if(!S.wrong.includes(q.id)) S.wrong.push(q.id); }
+  else { notify("error"); Q.wrongNow.push(q.id); if(!Q.noTrack && !S.wrong.includes(q.id)) S.wrong.push(q.id); }
   save();
   if (Q.exam && Q.wrongNow.length > (Q.maxErr ?? EXAM_MAX_ERR)) Q.forceEnd = true;
   paintQ();
@@ -874,7 +923,184 @@ function nextQ(){
   for (let s=1; s<=n; s++){ const k=(Q.i+s)%n; if (Q.ans[k]==null){ Q.i=k; return renderQ(); } }
   finish();
 }
-$("#qBack").onclick = ()=>{ haptic(); go(Q && Q.ticket ? "tickets" : "home"); };
+$("#qBack").onclick = ()=>{ haptic(); go(Q && Q.back ? Q.back : "home"); };
+$("#qSay").onclick = ()=>{ haptic(); if (!Q) return; if ($("#qSay").classList.contains("on")) return stopSpeak(); speakQ(Q.list[Q.i], true); };
+/* ---------- Ovozli o'qish ---------- */
+// Savolga "audio":"audio/123.mp3" qo'shilsa — o'sha yozuv (masalan, o'z ovozingiz) ijro etiladi.
+// Aks holda telefonning o'z ovozi ishlatiladi: o'zbekcha ovoz bo'lsa o'zbekcha, bo'lmasa ruscha ovoz kirillchani o'qiydi.
+let VOICES = [], AUD = null;
+function loadVoices(){ try{ VOICES = window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ VOICES = []; } }
+if (window.speechSynthesis){ loadVoices(); try{ speechSynthesis.onvoiceschanged = loadVoices; }catch(e){} }
+function sayOn(on){ const b = $("#qSay"); if (b) b.classList.toggle("on", !!on); }
+function stopSpeak(){
+  try{ window.speechSynthesis && speechSynthesis.cancel(); }catch(e){}
+  if (AUD){ try{ AUD.pause(); }catch(e){} AUD = null; }
+  sayOn(false);
+}
+function noVoice(){
+  sheet("🔇 Ovoz topilmadi", "Bu telefonda ovozli o'qish ishlamadi. Telefon sozlamalarida «Matnni nutqqa aylantirish» (Google TTS) yoqilganini tekshiring yoki ilovani brauzerda oching. Tez orada savollar o'zimizning ovozli yozuvlarimiz bilan ham qo'shiladi.");
+}
+function voiceCheck(){ loadVoices(); setTimeout(()=>{ loadVoices(); if (!window.speechSynthesis || !VOICES.length) noVoice(); }, 600); }
+function renderVoiceSt(){ const el = $("#voiceSt"); if (el) el.textContent = S.voice ? "Yoqilgan" : "O'chiq"; }
+function speakQ(q, manual){
+  stopSpeak();
+  if (!q) return;
+  if (q.audio){
+    AUD = new Audio(q.audio); sayOn(true);
+    AUD.onended = AUD.onerror = ()=>sayOn(false);
+    AUD.play().catch(()=>{ sayOn(false); if (manual) toast("Audio ijro etilmadi"); });
+    return;
+  }
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance){ if (manual) noVoice(); return; }
+  loadVoices();
+  if (!VOICES.length){ if (manual) noVoice(); return; }
+  let text = q.question + ". " + q.answers.map((a,i)=>`F${i+1}. ${a}`).join(". ");
+  const uz = VOICES.find(v=>/^uz/i.test(v.lang)), ru = VOICES.find(v=>/^ru/i.test(v.lang));
+  let voice = uz, lng = "uz-UZ";
+  if (!uz && ru){ voice = ru; lng = "ru-RU"; text = toCyr(text); }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lng; if (voice) u.voice = voice; u.rate = 0.95;
+  u.onend = u.onerror = ()=>sayOn(false);
+  sayOn(true); speechSynthesis.speak(u);
+}
+
+/* ---------- Video darslar ---------- */
+// Yopiq Telegram kanalga video joylagach, shu yerga qo'shing:
+const VIDEO_CHANNEL = "";   // kanalga taklif havolasi, masalan "https://t.me/+AbCdEf..."
+const VIDEOS = [];          // { t:"Sarlavha", d:"5:20", g:"Avtodrom", url:"https://t.me/c/1234567890/5" }
+function openTG(url){
+  if (!url) return;
+  try{ if (tg && /^https:\/\/t\.me\//.test(url) && tg.openTelegramLink) return tg.openTelegramLink(url); }catch(e){}
+  try{ if (tg && tg.openLink) return tg.openLink(url); }catch(e){}
+  window.open(url, "_blank");
+}
+function renderVideos(){
+  const box = $("#vidList");
+  if (!VIDEOS.length){
+    box.innerHTML = `<div class="card" style="text-align:center;padding:26px 16px">
+      <div style="font-size:44px">🎬</div>
+      <h3 style="margin:8px 0 6px">Video darslar tez orada</h3>
+      <p class="muted" style="margin:0">Yo'l harakati qoidalari, murakkab savollar va avtodrom mashqlari bo'yicha video darslar tayyorlanmoqda. Ular yopiq Telegram kanalimizda joylanadi va shu yerdan ochiladi.</p>
+    </div>`;
+    return;
+  }
+  const groups = {};
+  VIDEOS.forEach((v,i)=>(groups[v.g||"Darslar"] = groups[v.g||"Darslar"] || []).push([v,i]));
+  box.innerHTML = (VIDEO_CHANNEL ? `<button class="btn out" id="vidJoin" style="margin-bottom:14px">📢 Video kanalga qo'shilish</button>` : "") +
+    Object.keys(groups).map(g=>`<div class="sec2">${esc(g)}</div>` + groups[g].map(([v,i])=>`
+      <div class="card row clickable vcard" data-vid="${i}"><div class="av">▶️</div>
+        <div class="t"><b>${esc(v.t)}</b><small>${esc(v.d||"")}</small></div><span class="muted" style="font-size:22px">›</span></div>`).join("")).join("") +
+    `<p class="muted small" style="margin-top:12px">Video ochilmasa, avval kanalga qo'shiling.</p>`;
+  $$("#vidList [data-vid]").forEach(el=>el.onclick=()=>{ haptic(); openTG(VIDEOS[+el.dataset.vid].url); });
+  if ($("#vidJoin")) $("#vidJoin").onclick = ()=>{ haptic(); openTG(VIDEO_CHANNEL); };
+}
+
+/* ---------- Avtodrom ---------- */
+const NS = "http://www.w3.org/2000/svg";
+const CAR_TOP = `<g class="car"><rect x="-17" y="-9" width="34" height="18" rx="5" fill="#2563EB" stroke="#0A2A66" stroke-width="1.2"/><rect x="3" y="-7" width="7" height="14" rx="2" fill="#BFD7FF"/><rect x="-13" y="-7" width="5" height="14" rx="2" fill="#BFD7FF"/><rect x="-6" y="-6" width="8" height="12" rx="2" fill="#3B7BF0"/><circle cx="16" cy="-6" r="1.7" fill="#FFE08A"/><circle cx="16" cy="6" r="1.7" fill="#FFE08A"/></g>`;
+const CAR_SIDE = `<g class="car"><path d="M-20 -6 L-20 -14 Q-19 -17 -15 -17 L-9 -17 L-3 -25 L9 -25 L15 -17 L19 -16 Q21 -15 21 -12 L21 -6 Z" fill="#2563EB" stroke="#0A2A66" stroke-width="1.2"/><path d="M-6 -17 L-1 -23 L3 -23 L3 -17 Z M6 -17 L6 -23 L8.5 -23 L12.5 -17 Z" fill="#BFD7FF"/><circle cx="-11" cy="-5" r="5" fill="#1F2937"/><circle cx="12" cy="-5" r="5" fill="#1F2937"/><circle cx="-11" cy="-5" r="2" fill="#9CA3AF"/><circle cx="12" cy="-5" r="2" fill="#9CA3AF"/></g>`;
+const cone = (x,y)=>`<circle cx="${x}" cy="${y}" r="5" fill="#F97316" stroke="#fff" stroke-width="1.5"/>`;
+const parked = (x,y,w=34,h=18)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="5" fill="#9CA3AF" stroke="#6B7280"/>`;
+const ASF = "#5B6472", LN = "#F8FAFC";
+
+const AVTO = [
+ { id:"estakada", ic:"⛰️", name:"Estakada", sub:"Qiyalikda to'xtash va qo'zg'alish", car:CAR_SIDE,
+   scene:`<rect width="320" height="200" fill="#BFDDF5"/><path d="M0 170 L70 170 L150 110 L200 110 L280 170 L320 170 L320 200 L0 200 Z" fill="${ASF}"/>
+     <path d="M0 170 L70 170 L150 110 L200 110 L280 170 L320 170" fill="none" stroke="#3F4753" stroke-width="2"/>
+     <line x1="125" y1="128.75" x2="125" y2="112" stroke="#E5484D" stroke-width="3"/><rect x="108" y="98" width="34" height="14" rx="3" fill="#E5484D"/><text x="125" y="108.5" fill="#fff" font-size="10" font-weight="800" text-anchor="middle">STOP</text>`,
+   route:[ {d:"M10 170 L62 170 Q70 170 76 165.5 L108 141.5", dir:1, t:2.8, wait:1.8, say:"Old bamper STOP chizig'idan oldin to'xtaydi · qo'l tormozi"},
+           {d:"M108 141.5 L144 114.5 Q150 110 157 110 L193 110 Q200 110 206 114.5 L274 165.5 Q280 170 290 170 L330 170", dir:1, t:3.4, wait:.8, say:"Ilashish + gaz — orqaga ketmasdan qo'zg'aladi"} ],
+   steps:["Qiyalikka 1-uzatmada, past tezlikda ko'tariling.","Old bamper STOP chizig'iga yetmasdan to'xtang — chiziqni bosib o'tmang.","Qo'l tormozini torting, ilashish pedalini bosib turing.","Qo'zg'alishda ilashishni asta qo'yib, gazni biroz oshiring: dvigatel ovozi pasaya boshlaganda qo'l tormozini tushiring.","Mashina orqaga ketmasdan (30 sm dan ortiq emas) yuqoriga chiqib, harakatni davom ettiring."],
+   errs:["Mashinaning orqaga ketib qolishi","Dvigatelning o'chib qolishi","STOP chizig'ini bosib o'tish","Ajratilgan vaqtda qo'zg'ala olmaslik"],
+   qs:[ {q:"Estakadada mashinani qayerda to'xtatish kerak?", a:["STOP chizig'idan o'tgach","Old bamper STOP chizig'iga yetmasdan","Qiyalik boshlanishidan oldin","Istalgan joyda"], c:1},
+        {q:"Qiyalikda qo'zg'alayotganda qo'l tormozi qachon tushiriladi?", a:["Gaz bermasdan oldin","Ilashish ushlay boshlab, dvigatel ovozi pasayganda","Mashina orqaga keta boshlaganda","Umuman tushirilmaydi"], c:1},
+        {q:"Estakadada qo'zg'alishda mashina orqaga qancha ketishiga yo'l qo'yiladi?", a:["1 metrgacha","Umuman cheklanmaydi","30 sm dan ko'p emas","50 sm dan ko'p emas"], c:2} ] },
+ { id:"garaj", ic:"🅿️", name:"Garaj (boks)", sub:"Boksga orqa bilan kirish", car:CAR_TOP,
+   scene:`<rect width="320" height="200" fill="${ASF}"/><line x1="0" y1="35" x2="320" y2="35" stroke="${LN}" stroke-width="2"/>
+     <path d="M138 120 L138 196 L182 196 L182 120" fill="rgba(255,255,255,.08)" stroke="${LN}" stroke-width="3"/>${cone(138,120)}${cone(182,120)}
+     <text x="160" y="188" fill="${LN}" font-size="10" font-weight="700" text-anchor="middle" opacity=".7">BOKS</text>`,
+   route:[ {d:"M-20 72 L250 72", dir:1, t:3, wait:1, say:"Boks yonidan o'tib, to'xtaydi · orqaga uzatma"},
+           {d:"M250 72 C180 72 160 88 160 128 L160 166", dir:-1, t:4, wait:1.8, say:"Rul boks tomonga — orqaga sekin, oynalarda chiziqlar"} ],
+   steps:["Boks oldidan sekin o'ting va undan biroz o'tib to'xtang.","Orqaga uzatmani qo'shing, oynalarni tekshiring.","Rulni boks tomonga to'liq burib, juda sekin orqaga yuring.","Oynalarda boksning ikkala chizig'i teng ko'ringanda rulni tekislang.","Mashina boks ichiga to'liq kirib, chiziqlarga parallel to'xtasin."],
+   errs:["Konus yoki chiziqqa tegish","Boksga to'liq kirmaslik","Qiyshiq to'xtash","Ko'p marta oldinga-orqaga tuzatish"],
+   qs:[ {q:"Garaj mashqida mashina boksga qanday kiritiladi?", a:["Oldi bilan","Orqasi bilan","Yon tomoni bilan","Farqi yo'q"], c:1},
+        {q:"Garaj mashqi qachon to'g'ri bajarilgan hisoblanadi?", a:["Mashina yarmi boksda bo'lsa","Mashina boksda to'liq, chiziqlarga tegmay turganda","Konusga tegib o'tsa ham","Oynalar boksdan chiqib turganda"], c:1},
+        {q:"Orqaga kirishda boks chiziqlarini qanday kuzatish qulay?", a:["Faqat oldinga qarab","Yon oynalar orqali","Ko'zni yumib","Faqat salon oynasi orqali"], c:1} ] },
+ { id:"parallel", ic:"🚙", name:"Parallel to'xtash", sub:"Ikki mashina orasiga orqa bilan", car:CAR_TOP,
+   scene:`<rect width="320" height="200" fill="${ASF}"/><rect x="0" y="168" width="320" height="32" fill="#A8B3C2"/><line x1="0" y1="168" x2="320" y2="168" stroke="#E5E7EB" stroke-width="3"/>
+     <line x1="0" y1="40" x2="320" y2="40" stroke="${LN}" stroke-width="2" stroke-dasharray="14 10"/>${parked(222,150)}${parked(72,150)}${cone(100,160)}${cone(200,160)}`,
+   route:[ {d:"M-20 110 L226 110", dir:1, t:3, wait:1, say:"Oldingi mashina bilan yonma-yon to'xtaydi"},
+           {d:"M226 110 C185 110 185 150 145 150", dir:-1, t:3.6, wait:.6, say:"Orqaga: rul bordyur tomonga, so'ng teskarisiga"},
+           {d:"M145 150 L156 150", dir:1, t:1, wait:1.8, say:"Bordyurga parallel — joyida tekislanadi"} ],
+   steps:["Oldingi mashina bilan yonma-yon, 0,5–1 m oraliqda to'xtang.","Burilish chirog'ini yoqing, orqaga uzatmani qo'shing va sekin orqaga yuring.","Orqa g'ildirak oldingi mashinaning orqa chetiga yetganda rulni bordyur tomonga to'liq buring.","Mashina taxminan 45° burilganda rulni tekislab, to'g'ri orqaga yuring.","Old burchak oldingi mashinadan o'tgach, rulni teskari tomonga to'liq buring va bordyurga parallel to'xtang."],
+   errs:["Mashinaning bir qismi chiziqdan chiqib qolishi","Konus, mashina yoki bordyurga tegish","Joyga sig'may, ko'p tuzatish qilish","Burilish chirog'ini yoqmaslik"],
+   qs:[ {q:"Parallel to'xtashda orqaga harakat qayerdan boshlanadi?", a:["Bo'sh joyning o'rtasidan","Oldingi mashina bilan yonma-yon turgan joydan","Orqadagi mashinaning orqasidan","Yo'lning o'rtasidan"], c:1},
+        {q:"Parallel to'xtash oxirida mashina qanday turishi kerak?", a:["Bordyurga parallel, chiziqlar ichida","Bordyurga burchak ostida","Old qismi yo'lda","Bordyur ustida"], c:0},
+        {q:"Manevrdan oldin nima qilinadi?", a:["Signal chalinadi","Burilish chirog'i yoqiladi va oynalar tekshiriladi","Avariya chirog'i yoqiladi","Hech narsa"], c:1} ] },
+ { id:"ilon", ic:"🐍", name:"Ilon izi", sub:"Konuslar orasidan aylanib o'tish", car:CAR_TOP,
+   scene:`<rect width="320" height="200" fill="${ASF}"/><line x1="0" y1="34" x2="320" y2="34" stroke="${LN}" stroke-width="2"/><line x1="0" y1="166" x2="320" y2="166" stroke="${LN}" stroke-width="2"/>
+     ${cone(70,100)}${cone(130,100)}${cone(190,100)}${cone(250,100)}`,
+   route:[ {d:"M-20 100 C30 100 45 66 70 66 S105 134 130 134 S165 66 190 66 S225 134 250 134 S290 100 340 100", dir:1, t:6.5, wait:1.2, say:"Past, bir xil tezlik · rulni konusga yetmasdan buring"} ],
+   steps:["1-uzatmada, juda past va bir xil tezlikda harakatlaning.","Rulni konusga yetmasdan biroz oldinroq buring.","Doim keyingi konusga qarab boring.","To'xtamasdan, konuslarga tegmasdan butun yo'nalishni bosib o'ting."],
+   errs:["Konusga tegish yoki urib yuborish","Belgilangan yo'nalishdan chiqib ketish","To'xtab qolish yoki dvigatel o'chishi"],
+   qs:[ {q:"Ilon izi mashqida qaysi tezlik to'g'ri?", a:["Iloji boricha tez","Past va bir xil tezlik","Har konusda to'xtab","Faqat orqaga yurib"], c:1},
+        {q:"Rulni qachon burish kerak?", a:["Konusdan o'tib bo'lgach","Konusga yetmasdan biroz oldin","Konus ustida","Umuman burmaslik kerak"], c:1} ] },
+ { id:"burilish", ic:"↩️", name:"Tor joyda burilish", sub:"180° ga burilish (3 bosqichda)", car:CAR_TOP,
+   scene:`<rect width="320" height="200" fill="#A8B3C2"/><rect x="0" y="60" width="320" height="90" fill="${ASF}"/><line x1="0" y1="60" x2="320" y2="60" stroke="#E5E7EB" stroke-width="3"/><line x1="0" y1="150" x2="320" y2="150" stroke="#E5E7EB" stroke-width="3"/>
+     <line x1="0" y1="105" x2="320" y2="105" stroke="${LN}" stroke-width="2" stroke-dasharray="14 10" opacity=".7"/>`,
+   route:[ {d:"M-20 128 L120 128 C150 128 166 104 168 82", dir:1, t:3.4, wait:.9, say:"1) Rul chapga — qarama-qarshi chetga, tegmasdan to'xtaydi"},
+           {d:"M168 82 C168 102 178 114 204 114", dir:-1, t:2.4, wait:.9, say:"2) Rul o'ngga — orqaga"},
+           {d:"M204 114 C172 114 152 84 120 84 L-30 84", dir:1, t:3.4, wait:.8, say:"3) Rul chapga — teskari yo'nalishda davom etadi"} ],
+   steps:["O'ng chetga yaqin turib, chap burilish chirog'ini yoqing va oynalarni tekshiring.","Rulni chapga to'liq burib, sekin qarama-qarshi chetga yaqinlashing va unga tegmasdan to'xtang.","Orqaga uzatmani qo'shing, rulni o'ngga to'liq burib orqaga yuring.","To'xtab, 1-uzatmani qo'shing va rulni chapga burib burilishni yakunlang."],
+   errs:["Bordyurga tegish yoki chiqib ketish","Chiroqsiz manevr qilish","Belgilangan joyga sig'may, ko'p urinish"],
+   qs:[ {q:"Tor joyda burilish odatda necha bosqichda bajariladi?", a:["1 bosqichda","3 bosqichda: oldinga, orqaga, oldinga","Faqat orqaga yurib","5 bosqichda"], c:1},
+        {q:"Birinchi bosqichda qarama-qarshi chetga yetganda nima qilinadi?", a:["Bordyurga tegib to'xtaladi","Bordyurga tegmasdan to'xtaladi","Bordyur ustiga chiqiladi","To'xtamasdan davom etiladi"], c:1} ] }
+];
+const AVTO_Q = AVTO.flatMap((x,k)=>x.qs.map((q,j)=>({id:9000+k*10+j, topic:"Avtodrom · "+x.name, question:q.q, answers:q.a, correct:q.c, explanation:""})));
+function avtoQuiz(list, title){ runQuiz(shuffle(list.slice()), {title, practice:true, noTrack:true, back:"avto"}); }
+function renderAvto(){
+  $("#avList").innerHTML = AVTO.map((x,k)=>`
+    <div class="card row clickable" data-av="${k}"><div class="av" style="font-size:22px">${x.ic}</div>
+      <div class="t"><b>${k+1}. ${esc(x.name)}</b><small>${esc(x.sub)}</small></div><span class="muted" style="font-size:22px">›</span></div>`).join("");
+  $$("#avList [data-av]").forEach(el=>el.onclick=()=>{ haptic(); openAvto(+el.dataset.av); });
+  $("#avTestAll").onclick = ()=>{ haptic(); avtoQuiz(AVTO_Q, "Avtodrom testi"); };
+}
+function openAvto(k){
+  const x = AVTO[k];
+  $("#axBody").innerHTML = `
+    <div class="phead"><div class="pi">${x.ic}</div><div><h2>${esc(x.name)}</h2><p>${esc(x.sub)}</p></div></div>
+    <div class="scene"><svg viewBox="0 0 320 200" id="axSvg">${x.scene}<g class="route"></g>${x.car}</svg><div class="cap" id="axCap"></div></div>
+    <div class="sec2">Qanday bajariladi</div>
+    <div class="card"><ol class="steps">${x.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>
+    <div class="sec2">Ko'p uchraydigan xatolar</div>
+    <div class="card"><ul class="errs" style="list-style:none;padding:0;margin:0">${x.errs.map(s=>`<li>⚠️ ${esc(s)}</li>`).join("")}</ul></div>
+    <button class="btn" id="axTest" style="margin-top:14px">📝 Bilimni tekshirish (${x.qs.length} ta savol)</button>
+    ${k<AVTO.length-1 ? `<button class="btn out" id="axNext" style="margin-top:8px">Keyingi mashq: ${esc(AVTO[k+1].name)} →</button>` : ""}`;
+  go("avtoEx");
+  $("#axTest").onclick = ()=>{ haptic(); avtoQuiz(AVTO_Q.filter(q=>q.topic==="Avtodrom · "+x.name), x.name); };
+  if ($("#axNext")) $("#axNext").onclick = ()=>{ haptic(); openAvto(k+1); };
+  animCar($("#axSvg"), x.route);
+}
+function animCar(svg, segs){
+  const car = svg.querySelector(".car"), rg = svg.querySelector(".route"), cap = $("#axCap");
+  const S2 = segs.map(s=>{ const el = document.createElementNS(NS,"path"); el.setAttribute("d", s.d);
+    el.setAttribute("fill","none"); el.setAttribute("stroke","rgba(255,255,255,.55)"); el.setAttribute("stroke-width","2"); el.setAttribute("stroke-dasharray","5 6");
+    rg.append(el); return {...s, el, len: el.getTotalLength(), wait: s.wait||0}; });
+  const total = S2.reduce((a,s)=>a+s.t+s.wait, 0);
+  const ease = f => f<.5 ? 2*f*f : 1-Math.pow(-2*f+2,2)/2;
+  const t0 = performance.now(); let lastSay = null;
+  (function frame(now){
+    if (!svg.isConnected || page!=="avtoEx") return;
+    let t = ((now-t0)/1000) % total, s = S2[S2.length-1], f = 1;
+    for (const x of S2){ if (t < x.t){ s = x; f = ease(t/x.t); break; } t -= x.t; if (t < x.wait){ s = x; f = 1; break; } t -= x.wait; }
+    const L = s.len*f, p = s.el.getPointAtLength(L), a1 = s.el.getPointAtLength(Math.max(0,L-.6)), a2 = s.el.getPointAtLength(Math.min(s.len,L+.6));
+    let ang = Math.atan2(a2.y-a1.y, a2.x-a1.x)*180/Math.PI; if (s.dir<0) ang += 180;
+    car.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    if (s.say!==lastSay){ lastSay = s.say; cap.textContent = (s.dir<0?"⬅ ":"")+s.say; }
+    requestAnimationFrame(frame);
+  })(t0);
+}
+
 /* ---------- O'zbek lotin -> kirill ---------- */
 const CYR = {a:"а",b:"б",d:"д",f:"ф",g:"г",h:"ҳ",i:"и",j:"ж",k:"к",l:"л",m:"м",n:"н",o:"о",p:"п",q:"қ",r:"р",s:"с",t:"т",u:"у",v:"в",x:"х",y:"й",z:"з",c:"с",w:"в"};
 const isL = c => /[A-Za-z]/.test(c), isV = c => /[aeiouAEIOU]/.test(c);
@@ -994,7 +1220,7 @@ function finish(){
     pass.textContent = ok ? "Imtihondan o'tdingiz" : "Imtihondan o'tmadingiz";
     pass.style.background = ok ? "var(--greenbg)" : "var(--redbg)"; pass.style.color = ok ? "var(--green)" : "var(--red)";
   } else pass.classList.add("hidden");
-  $("#rReview").classList.toggle("hidden", !Q.wrongNow.length);
+  $("#rReview").classList.toggle("hidden", !Q.wrongNow.length || !!Q.noTrack);
   const wrongList = Q.wrongNow.slice();
   $("#rReview").onclick = ()=> startCustom(QUESTIONS.filter(q=>wrongList.includes(q.id)), "Xatolar");
   notify(pct>=60?"success":"warning");

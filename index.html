@@ -56,6 +56,22 @@
   .errs li{padding:6px 0;font-size:15px;line-height:1.4}
   .note{background:color-mix(in srgb,#F59E0B 14%,var(--card));border:1px solid color-mix(in srgb,#F59E0B 40%,var(--line));border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.4;margin:12px 0}
   .vcard .av{font-size:22px}
+  .bsearch{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:11px 14px;font:inherit;font-size:15px;margin-bottom:10px;outline:none}
+  .bchips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.bchips::-webkit-scrollbar{display:none}
+  .bchips .chip{flex:none;white-space:nowrap}
+  .chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .btile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 4px 5px;text-align:center;cursor:pointer;box-shadow:var(--shadow)}
+  .btile:active{transform:scale(.96)}
+  .bimg{background-repeat:no-repeat;margin:0 auto;border-radius:6px}
+  .btile span{display:block;font-size:11px;font-weight:800;color:#0A2A66;margin-top:3px}
+  .bsheet{max-height:88vh;overflow:auto;text-align:left}
+  .bsheet .bimg{margin:2px auto 10px}
+  .bsheet .bno{display:inline-block;background:var(--soft);color:var(--blue);font-weight:800;border-radius:8px;padding:2px 8px;font-size:13px}
+  .bsheet h3{margin:8px 0 6px}
+  .bsheet .bd{font-size:15px;line-height:1.45;margin:0 0 10px}
+  .bsheet .bg{font-size:13px;line-height:1.4;color:var(--muted);background:var(--soft);border-radius:12px;padding:9px 11px;margin:0 0 12px}
+  .bnav{display:flex;gap:8px}.bnav .btn{flex:1}
   .tbadge{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.6px;color:#8A5A00;background:#FFE7A6;border:1px solid #F5C451;border-radius:8px;padding:2px 6px;margin-left:2px}
   .iconbtn{margin-left:auto;width:42px;height:42px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:19px;display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow)}
   .iconbtn + .iconbtn{margin-left:0}
@@ -318,7 +334,7 @@
       <button class="feat" data-act="exam"><span class="ic c2">🎓</span><b>Imtihon</b><small>20–300 ta savol</small></button>
       <button class="feat" data-act="quiz"><span class="ic c3">📝</span><b>Tezkor test</b><small>Aralash savollar</small></button>
       <button class="feat" data-go="topics"><span class="ic c4">📚</span><b>Mavzular</b><small>Mavzu bo'yicha</small></button>
-      <button class="feat" data-go="signs"><span class="ic c5">🚦</span><b>Yo'l belgilari</b><small>Belgilarni o'rganing</small></button>
+      <button class="feat" data-go="signs"><span class="ic c5">🚦</span><b>Yo'l belgilari</b><small>Barcha belgilar · izohi bilan</small></button>
       <button class="feat" data-act="wrong"><span class="ic c6">❗</span><b>Xatolarim</b><small id="wrongCnt">Xatolar ustida ishlash</small></button>
       <button class="feat" data-act="fav"><span class="ic c1">⭐</span><b>Sevimlilar</b><small>Saqlangan savollar</small></button>
     </div>
@@ -353,9 +369,12 @@
 
   <section data-page="signs" class="hidden">
     <button class="back" data-go="home">← Orqaga</button>
-    <div class="phead"><div class="pi">🚦</div><div><h2>Yo'l belgilari</h2><p>Belgilar guruhlar bo'yicha katalogi</p></div></div>
-    <div class="chips" id="grpChips" style="margin-bottom:12px"></div>
-    <div id="signList"></div>
+    <div class="phead"><div class="pi">🚦</div><div><h2>Yo'l belgilari</h2><p>Belgini bosing — rasmiy izohi chiqadi</p></div></div>
+    <input class="bsearch" id="bSearch" type="search" placeholder="🔍 Raqam yoki nom bo'yicha qidirish (masalan 3.27)">
+    <div class="chips bchips" id="grpChips"></div>
+    <div id="bInfo" class="muted small" style="margin:6px 2px 10px"></div>
+    <div class="bgrid" id="signList"></div>
+    <p class="muted small" style="margin-top:12px">Manba: Yoʻl harakati qoidalari, 1-ilova — lex.uz</p>
   </section>
 
   <!-- ============ NATIJALAR ============ -->
@@ -580,6 +599,7 @@ function go(p){
   if (p==="avto") renderAvto();
   if (p==="videos") renderVideos();
   if (p==="tahlil") renderTahlil();
+  if (p==="signs") renderBelgilar();
   if (p!=="quiz") stopSpeak();
 }
 document.addEventListener("click", e=>{
@@ -788,6 +808,53 @@ function renderSigns(){
   $$("#grpChips .chip").forEach(b=>b.onclick=()=>{ haptic(); grp=b.dataset.g; renderSigns(); });
   $("#signList").innerHTML = SIGNS.filter(s=>grp==="Barchasi"||s.group===grp).map(s=>`
     <div class="card row"><div class="signbox">${signImg(s)}</div><div class="t"><span class="grp">${esc(s.group)}</span><b>${esc(s.name)}</b><small>${esc(s.description)}</small></div></div>`).join("");
+}
+
+/* ---------- Yo'l belgilari (lex.uz, 1-ilova) ---------- */
+let BEL = null, belGrp = "all", belQ = "";
+async function loadBel(){ if (BEL) return BEL; try{ BEL = await fetch("belgilar.json",{cache:"no-cache"}).then(r=>r.json()); }catch(e){ BEL = {s:[],g:{},cols:16}; } return BEL; }
+function belImg(s, size){
+  const c = BEL.cols, x = (s.k % c)*size, y = Math.floor(s.k / c)*size;
+  return `<div class="bimg" style="width:${size}px;height:${size}px;background-image:url(belgilar.webp);background-size:${c*size}px auto;background-position:-${x}px -${y}px"></div>`;
+}
+function belGroupOf(s){ return s.id.split(".")[0]; }
+function belList(){
+  const q = belQ.trim().toLowerCase().replace(/[ʻ'`‘’]/g,"");
+  return BEL.s.filter(s=> q ? (s.id.startsWith(q) || s.n.toLowerCase().replace(/[ʻ'`‘’]/g,"").includes(q)) : (belGrp==="all"||belGroupOf(s)===belGrp));
+}
+async function renderBelgilar(){
+  await loadBel();
+  const tile = Math.floor(($("#signList").clientWidth || 340) / 4) - 18;
+  const short = {"1":"Ogohlantiruvchi","2":"Imtiyoz","3":"Taqiqlovchi","4":"Buyuruvchi","5":"Axborot","6":"Servis","7":"Qo'shimcha"};
+  $("#grpChips").innerHTML = [["all","Barchasi"],...Object.keys(BEL.g).map(k=>[k,k+". "+(short[k]||BEL.g[k].n)])]
+    .map(([k,n])=>`<button class="chip ${k===belGrp?"on":""}" data-g="${k}">${esc(n)}</button>`).join("");
+  $$("#grpChips .chip").forEach(b=>b.onclick=()=>{ haptic(); belGrp=b.dataset.g; renderBelgilar(); });
+  const list = belList();
+  $("#bInfo").textContent = `${list.length} ta belgi` + (belGrp!=="all" && BEL.g[belGrp] ? " · "+BEL.g[belGrp].n : "");
+  $("#signList").innerHTML = list.length ? list.map(s=>`<div class="btile" data-k="${s.k}">${belImg(s, Math.max(56,tile))}<span>${esc(s.id)}</span></div>`).join("")
+    : '<p class="muted" style="grid-column:1/-1">Hech narsa topilmadi.</p>';
+  $$("#signList .btile").forEach(el=>el.onclick=()=>{ haptic(); openBel(+el.dataset.k); });
+}
+$("#bSearch").oninput = e=>{ belQ = e.target.value; renderBelgilar(); };
+function openBel(k){
+  const list = belList(), i = list.findIndex(s=>s.k===k), s = list[i]; if (!s) return;
+  document.querySelectorAll(".modal.belm").forEach(m=>m.remove());
+  const g = BEL.g[belGroupOf(s)] || {n:"",i:""};
+  const m = document.createElement("div"); m.className = "modal belm";
+  m.innerHTML = `<div class="sheet bsheet">
+    ${belImg(s, 150)}
+    <span class="bno">${esc(s.id)}</span> <span class="muted small">${esc(g.n)}</span>
+    <h3>“${esc(s.n)}”</h3>
+    ${s.d ? `<p class="bd">${esc(s.d)}</p>` : ""}
+    <p class="bg">${esc(g.i)}</p>
+    <div class="bnav"><button class="btn out" id="bPrev" ${i<=0?"disabled":""}>‹ Oldingi</button><button class="btn out" id="bNext" ${i>=list.length-1?"disabled":""}>Keyingi ›</button></div>
+    <button class="btn" id="bClose" style="margin-top:8px">Yopish</button>
+    <p class="muted small" style="margin:10px 0 0;text-align:center">Manba: YHQ 1-ilova · lex.uz</p></div>`;
+  m.onclick = e=>{ if (e.target===m) m.remove(); };
+  document.body.append(m);
+  m.querySelector("#bClose").onclick = ()=>m.remove();
+  m.querySelector("#bPrev").onclick = ()=>{ haptic(); openBel(list[i-1].k); };
+  m.querySelector("#bNext").onclick = ()=>{ haptic(); openBel(list[i+1].k); };
 }
 
 /* ---------- Natijalar ---------- */
@@ -1268,7 +1335,6 @@ async function boot(){
   applyTheme();
   const ids = new Set(QUESTIONS.map(q=>q.id));
   S.wrong = S.wrong.filter(id=>ids.has(id)); S.fav = S.fav.filter(id=>ids.has(id));
-  renderSigns();
   if (inTG && tg.initDataUnsafe && tg.initDataUnsafe.user){ S.user = tg.initDataUnsafe.user; save(); }
   else { try{ const u = JSON.parse(localStorage.getItem("prava_user")||"null"); if (u) S.user = u; else S.user = null; }catch(e){ S.user = null; } }
   observe(); applyLang();

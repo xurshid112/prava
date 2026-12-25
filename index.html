@@ -374,7 +374,7 @@
     <div class="chips bchips" id="grpChips"></div>
     <div id="bInfo" class="muted small" style="margin:6px 2px 10px"></div>
     <div class="bgrid" id="signList"></div>
-    <p class="muted small" style="margin-top:12px">Manba: Yoʻl harakati qoidalari, 1-ilova — lex.uz</p>
+    <p class="muted small" style="margin-top:12px">Manba: Yoʻl harakati qoidalari, 1-ilova — lex.uz. Belgi rasmlari: lex.uz va Wikimedia Commons (ochiq litsenziya).</p>
   </section>
 
   <!-- ============ NATIJALAR ============ -->
@@ -815,7 +815,7 @@ let BEL = null, belGrp = "all", belQ = "";
 async function loadBel(){ if (BEL) return BEL; try{ BEL = await fetch("belgilar.json",{cache:"no-cache"}).then(r=>r.json()); }catch(e){ BEL = {s:[],g:{},cols:16}; } return BEL; }
 function belImg(s, size){
   const c = BEL.cols, x = (s.k % c)*size, y = Math.floor(s.k / c)*size;
-  return `<div class="bimg" style="width:${size}px;height:${size}px;background-image:url(belgilar.webp);background-size:${c*size}px auto;background-position:-${x}px -${y}px"></div>`;
+  return `<div class="bimg" style="width:${size}px;height:${size}px;background-image:url(belgilar.webp?v=2);background-size:${c*size}px auto;background-position:-${x}px -${y}px"></div>`;
 }
 function belGroupOf(s){ return s.id.split(".")[0]; }
 function belList(){
@@ -846,10 +846,8 @@ function openBel(k){
     <span class="bno">${esc(s.id)}</span> <span class="muted small">${esc(g.n)}</span>
     <h3>“${esc(s.n)}”</h3>
     ${s.d ? `<p class="bd">${esc(s.d)}</p>` : ""}
-    <p class="bg">${esc(g.i)}</p>
     <div class="bnav"><button class="btn out" id="bPrev" ${i<=0?"disabled":""}>‹ Oldingi</button><button class="btn out" id="bNext" ${i>=list.length-1?"disabled":""}>Keyingi ›</button></div>
-    <button class="btn" id="bClose" style="margin-top:8px">Yopish</button>
-    <p class="muted small" style="margin:10px 0 0;text-align:center">Manba: YHQ 1-ilova · lex.uz</p></div>`;
+    <button class="btn" id="bClose" style="margin-top:8px">Yopish</button></div>`;
   m.onclick = e=>{ if (e.target===m) m.remove(); };
   document.body.append(m);
   m.querySelector("#bClose").onclick = ()=>m.remove();

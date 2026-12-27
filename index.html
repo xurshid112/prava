@@ -112,6 +112,13 @@
   .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
   .row{display:flex;align-items:center;gap:12px}
+  .realbtn{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 4px;padding:14px;border:0;border-radius:20px;cursor:pointer;font:inherit;text-align:left;color:#fff;background:linear-gradient(135deg,#16a34a,#0d7a3a);box-shadow:0 8px 22px rgba(22,163,74,.35)}
+  .realbtn:active{transform:scale(.98)}
+  .realbtn .ri{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:24px;flex:none}
+  .realbtn .rt{flex:1;display:flex;flex-direction:column;gap:2px}
+  .realbtn b{font-size:17px;font-weight:800}
+  .realbtn small{font-size:12px;opacity:.9}
+  .realbtn .rgo{background:#fff;color:#0d7a3a;font-weight:800;font-size:13px;padding:8px 11px;border-radius:12px;white-space:nowrap}
   .ssec{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 6px 8px}
   .sgrp{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:6px}
   .srow{display:flex;align-items:center;gap:13px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -338,6 +345,7 @@
       <div class="mini"><b><span>❗</span><i id="hWr" style="font-style:normal">0</i></b><small>Xato savollar</small></div>
     </div>
 
+    <button class="realbtn" data-act="real"><span class="ri">🏁</span><span class="rt"><b>Real imtihon</b><small>20 savol · 25 daqiqa · haqiqiy imtihondek</small></span><span class="rgo">Boshlash ›</span></button>
     <div class="sec2">Mashq qilish</div>
     <div class="grid g3">
       <button class="feat" data-act="exam"><span class="ic c2">🎓</span><b>Imtihon</b><small>20–300 ta savol</small></button>
@@ -642,6 +650,7 @@ document.addEventListener("click", e=>{
   const o = e.target.closest("[data-open]"); if (o){ haptic(); go(o.dataset.open); return; }
   const a = e.target.closest("[data-act]"); if (a){ haptic();
     if (a.dataset.act==="exam") startExam();
+    if (a.dataset.act==="real") startReal();
     else if (a.dataset.act==="continue") nextStep().run();
     else if (a.dataset.act==="fav") S.fav.length ? startCustom(QUESTIONS.filter(q=>S.fav.includes(q.id)),"Sevimlilar") : toast("Hozircha sevimli savollar yo'q ⭐");
     else if (a.dataset.act==="tahlil") go("tahlil");
@@ -1005,6 +1014,12 @@ function startExam(){
   if (!btns.length) return sheet("Imtihon bazasi tayyorlanmoqda", `Hozir bazada ${pool.length} ta savol bor.`);
   btns.push(["Bekor qilish", null]);
   sheet("Sinov imtihoni", "Savollar sonini tanlang. Har 10 ta savolga 1 ta xato qilish mumkin, undan oshsa imtihon to'xtatiladi. Rasmiy imtihonda javob haqiqiy imtihondagidek ikki bosqichda belgilanadi: avval tanlaysiz, keyin tasdiqlaysiz.", btns);
+}
+function startReal(){
+  const pool = poolFor();
+  if (pool.length < 20) return sheet("Imtihon bazasi tayyorlanmoqda", `Hozir bazada ${pool.length} ta savol bor.`);
+  sheet("🏁 Real imtihon", "Haqiqiy imtihondagidek: 20 ta savol, 25 daqiqa vaqt. 2 tadan ortiq xato qilsangiz imtihon to'xtatiladi. Javobni avval tanlaysiz, keyin tasdiqlaysiz. Tayyormisiz?",
+    [["Boshlash", ()=>startExamN(20)], ["Keyinroq", null]]);
 }
 function startExamN(n){
   const pool = poolFor();

@@ -986,7 +986,7 @@ $("#stOff").onclick = ()=>{ haptic(); S.offline
 $("#stFaq").onclick = ()=>{ haptic(); const F = [
   ["Savollar rasmiy imtihonga mosmi?","Savollar Yo'l harakati qoidalari asosida tuzilgan va doimiy to'ldirib borilmoqda."],
   ["Natijalarim yo'qolmaydimi?","Telegram orqali kirsangiz, natijalar Telegram hisobingizda saqlanadi."],
-  ["Imtihonda nechta xato mumkin?","Har 10 ta savolga 1 ta xato. Undan oshsa imtihon to'xtatiladi."],
+  ["Imtihonda nechta xato mumkin?","Real imtihonda (20 savol) ko'pi bilan 1 ta xato — 2-xatoda imtihon to'xtaydi. Sinov imtihonlarida har 10 ta savolga 1 ta xato mumkin."],
   ["PRO obuna nima beradi?","Audio tahlil, video darslar, yopiq guruh va kengaytirilgan mashqlar. To'lov hali ulanmagan."],
   ["Sertifikat rasmiy hujjatmi?","Yo'q. U faqat ilovadagi natijangizni ko'rsatadi."]];
   const m = document.createElement("div"); m.className="modal";
@@ -1013,17 +1013,17 @@ function startExam(){
     `${n===20?"Rasmiy (haqiqiydek) · ":""}${n} ta savol · ${Math.round(n*1.25)} daqiqa`, ()=>startExamN(n)]);
   if (!btns.length) return sheet("Imtihon bazasi tayyorlanmoqda", `Hozir bazada ${pool.length} ta savol bor.`);
   btns.push(["Bekor qilish", null]);
-  sheet("Sinov imtihoni", "Savollar sonini tanlang. Har 10 ta savolga 1 ta xato qilish mumkin, undan oshsa imtihon to'xtatiladi. Rasmiy imtihonda javob haqiqiy imtihondagidek ikki bosqichda belgilanadi: avval tanlaysiz, keyin tasdiqlaysiz.", btns);
+  sheet("Sinov imtihoni", "Savollar sonini tanlang. Har 10 ta savolga 1 ta xato qilish mumkin, undan oshsa imtihon to'xtatiladi. Rasmiy (20 savol) imtihonda 2-xatoda to'xtatiladi va javob haqiqiy imtihondagidek ikki bosqichda belgilanadi: avval tanlaysiz, keyin tasdiqlaysiz.", btns);
 }
 function startReal(){
   const pool = poolFor();
   if (pool.length < 20) return sheet("Imtihon bazasi tayyorlanmoqda", `Hozir bazada ${pool.length} ta savol bor.`);
-  sheet("🏁 Real imtihon", "Haqiqiy imtihondagidek: 20 ta savol, 25 daqiqa vaqt. 2 tadan ortiq xato qilsangiz imtihon to'xtatiladi. Javobni avval tanlaysiz, keyin tasdiqlaysiz. Tayyormisiz?",
+  sheet("🏁 Real imtihon", "Haqiqiy imtihondagidek: 20 ta savol, 25 daqiqa vaqt. 2-xatoda imtihon to'xtatiladi va topshirilmagan hisoblanadi (ko'pi bilan 1 ta xato mumkin). Javobni avval tanlaysiz, keyin tasdiqlaysiz. Tayyormisiz?",
     [["Boshlash", ()=>startExamN(20)], ["Keyinroq", null]]);
 }
 function startExamN(n){
   const pool = poolFor();
-  runQuiz(shuffle(pool).slice(0,n), {title: n===20 ? "Rasmiy imtihon" : `Imtihon · ${n}`, exam:true, real:n===20, maxErr:Math.floor(n/10), minutes:Math.round(n*1.25)});
+  runQuiz(shuffle(pool).slice(0,n), {title: n===20 ? "Rasmiy imtihon" : `Imtihon · ${n}`, exam:true, real:n===20, maxErr:(n===20 ? 1 : Math.floor(n/10)), minutes:Math.round(n*1.25)});
 }
 function startCustom(list, name){
   if (!list.length) return toast("Savollar yo'q");

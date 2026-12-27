@@ -660,7 +660,7 @@ document.addEventListener("click", e=>{
 if (tg && tg.BackButton) tg.BackButton.onClick(()=> go("home"));
 
 /* ---------- Bosh sahifa ---------- */
-const TOPIC_ICON = {"__":"","Ogohlantiruvchi belgilar":"⚠️","Taqiqlovchi belgilar":"⛔","Imtiyoz belgilari":"🔶","Buyuruvchi belgilar":"🔵","Axborot-ko'rsatkich belgilar":"ℹ️","Yo'l belgilari":"🚦","Svetofor":"🚥"};
+const TOPIC_ICON = {"__":"","Ogohlantiruvchi belgilar":"⚠️","Taqiqlovchi belgilar":"⛔","Imtiyoz belgilari":"🔶","Buyuruvchi belgilar":"🔵","Axborot-ko'rsatkich belgilar":"ℹ️","Yo'l belgilari":"🚦","Svetofor":"🚥","Servis belgilari":"🏨"};
 function renderTopics(){
   const pool = poolFor(), topics = {};
   pool.filter(q=>!/^Bilet \d+$/.test(q.topic)).forEach(q => (topics[q.topic] = topics[q.topic] || []).push(q));
@@ -1447,7 +1447,7 @@ function finish(){
 async function boot(){
   [QUESTIONS, SIGNS] = await Promise.all([loadJSON("questions.json","fbQ"), loadJSON("signs.json","fbS")]);
   // Rasmli savollar vaqtincha yashirilgan (qaytarish uchun SHOW_IMAGE_Q = true qiling)
-  if (!SHOW_IMAGE_Q) QUESTIONS = QUESTIONS.filter(q => !q.image && !q.image_svg && !q.image_url);
+  if (!SHOW_IMAGE_Q) QUESTIONS = QUESTIONS.filter(q => !q.image && !q.image_svg);
   try{ const raw = await store.get(); if (raw) S = {...S, ...JSON.parse(raw)}; }catch(e){}
   applyTheme();
   const ids = new Set(QUESTIONS.map(q=>q.id));

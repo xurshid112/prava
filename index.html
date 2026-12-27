@@ -407,12 +407,7 @@
   </section>
 
   <section data-page="stats" class="hidden">
-    <div class="phead"><div class="pi">📊</div><div><h2>Natijalar</h2><p>Profil, statistika va oxirgi urinishlar</p></div></div>
-    <div class="card profile" style="margin-top:12px">
-      <div class="ava" id="pAva">?</div>
-      <div class="t" style="flex:1"><b id="pName"></b><small class="muted" id="pUser" data-notr></small></div>
-      <button class="btn out hidden" id="logoutBtn" style="width:auto;padding:9px 14px;font-size:14px">Chiqish</button>
-    </div>
+    <div class="phead"><div class="pi">📊</div><div><h2>Natijalar</h2><p>Statistika va oxirgi urinishlar</p></div></div>
     <div class="card row clickable" data-go="ready" style="margin-top:0"><div class="av" style="font-size:20px">🎯</div>
       <div class="t"><b>Imtihonga tayyorlik</b><small>Mezonlar, maslahatlar va sertifikat</small></div><span class="muted" style="font-size:22px">›</span></div>
     <div class="stats">
@@ -424,6 +419,16 @@
     <button class="btn out" id="practiceWrong" style="margin-bottom:10px">Xato savollarni qayta ishlash</button>
     <button class="btn out" id="practiceFav" style="margin-bottom:10px">Sevimli savollarni ishlash</button>
     <div class="card" id="history"></div>
+  </section>
+
+  <!-- ============ PROFIL ============ -->
+  <section data-page="profile" class="hidden">
+    <div class="phead"><div class="pi">👤</div><div><h2>Profil</h2><p>Hisob, sozlamalar va yordam</p></div></div>
+    <div class="card profile" style="margin-top:12px">
+      <div class="ava" id="pAva">?</div>
+      <div class="t" style="flex:1"><b id="pName"></b><small class="muted" id="pUser" data-notr></small></div>
+      <button class="btn out hidden" id="logoutBtn" style="width:auto;padding:9px 14px;font-size:14px">Chiqish</button>
+    </div>
     <div class="ssec">Hisob</div>
     <div class="sgrp">
       <button class="srow" id="stPay"><span class="sic" style="background:#F97316">🧾</span><b>To'lovlar tarixi</b><span class="sval" id="stPayV"></span><span class="sch">›</span></button>
@@ -539,6 +544,7 @@
   <button data-go="home" class="on"><i>🏠</i>Bosh sahifa</button>
   <button data-go="topics"><i>📚</i>Mavzular</button>
   <button data-go="stats"><i>📊</i>Natijalar</button>
+  <button data-go="profile"><i>👤</i>Profil</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -621,7 +627,7 @@ function go(p){
   $("#topbar").classList.toggle("hidden", bare);
   if (tg && tg.BackButton){ (p==="home"||p==="login") ? tg.BackButton.hide() : tg.BackButton.show(); }
   if (p==="home") renderHome();
-  if (p==="stats") renderStats();
+  if (p==="stats"||p==="profile") renderStats();
   if (p==="topics") renderTopics();
   if (p==="ready") renderReady();
   if (p==="avto") renderAvto();

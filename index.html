@@ -606,6 +606,7 @@ function save(){ S.hist = S.hist.slice(-15); store.set(JSON.stringify(S)); }
 
 /* ---------- Ma'lumotlar ---------- */
 let QUESTIONS = [], SIGNS = [];
+const SHOW_IMAGE_Q = false;
 async function loadJSON(file, fallbackId){
   try{ const r = await fetch(file, {cache:"no-cache"}); if(!r.ok) throw 0; return await r.json(); }
   catch(e){ return JSON.parse(document.getElementById(fallbackId).textContent); }
@@ -1430,6 +1431,8 @@ function finish(){
 /* ---------- Boshlash ---------- */
 async function boot(){
   [QUESTIONS, SIGNS] = await Promise.all([loadJSON("questions.json","fbQ"), loadJSON("signs.json","fbS")]);
+  // Rasmli savollar vaqtincha yashirilgan (qaytarish uchun SHOW_IMAGE_Q = true qiling)
+  if (!SHOW_IMAGE_Q) QUESTIONS = QUESTIONS.filter(q => !q.image && !q.image_svg && !q.image_url);
   try{ const raw = await store.get(); if (raw) S = {...S, ...JSON.parse(raw)}; }catch(e){}
   applyTheme();
   const ids = new Set(QUESTIONS.map(q=>q.id));

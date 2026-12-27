@@ -112,6 +112,15 @@
   .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
   .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
   .row{display:flex;align-items:center;gap:12px}
+  .ssec{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 6px 8px}
+  .sgrp{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:6px}
+  .srow{display:flex;align-items:center;gap:13px;width:100%;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px;font:inherit;color:inherit;text-align:left;cursor:pointer}
+  .sgrp .srow:first-child{border-top:0}
+  .srow:active{background:var(--line)}
+  .sic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:19px;flex:none}
+  .srow b{flex:1;font-size:16px;font-weight:700}
+  .sval{color:var(--muted);font-size:14px;font-weight:600}
+  .sch{color:var(--muted);font-size:22px;line-height:1}
   .av{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--soft-text);font-weight:800;display:grid;place-items:center;flex:none}
   .row .t{flex:1;min-width:0}
   .row .t b{display:block}
@@ -415,7 +424,26 @@
     <button class="btn out" id="practiceWrong" style="margin-bottom:10px">Xato savollarni qayta ishlash</button>
     <button class="btn out" id="practiceFav" style="margin-bottom:10px">Sevimli savollarni ishlash</button>
     <div class="card" id="history"></div>
-    <button class="btn" style="background:none;color:var(--muted);font-weight:500;font-size:13px" id="resetBtn">Natijalarni tozalash</button>
+    <div class="ssec">Hisob</div>
+    <div class="sgrp">
+      <button class="srow" id="stPay"><span class="sic" style="background:#F97316">🧾</span><b>To'lovlar tarixi</b><span class="sval" id="stPayV"></span><span class="sch">›</span></button>
+      <button class="srow" id="stGroup"><span class="sic" style="background:#C084FC">👥</span><b>Yopiq guruh</b><span class="sval" id="stGroupV">Qo'shilish</span><span class="sch">›</span></button>
+    </div>
+    <div class="ssec">Umumiy</div>
+    <div class="sgrp">
+      <button class="srow" id="stLang"><span class="sic" style="background:#0EA5E9">🌐</span><b>Ilova tili</b><span class="sval" id="stLangV"></span><span class="sch">›</span></button>
+      <button class="srow" id="stNews"><span class="sic" style="background:#D946EF">🗂️</span><b>Yangiliklar arxivi</b><span class="sval" id="stNewsV"></span><span class="sch">›</span></button>
+      <button class="srow" id="stOff"><span class="sic" style="background:#22C55E">⬇️</span><b>Oflayn rejim</b><span class="sval" id="stOffV"></span><span class="sch">›</span></button>
+      <button class="srow" id="stDev"><span class="sic" style="background:#6366F1">📱</span><b>Faol qurilmalar</b><span class="sval" id="stDevV"></span><span class="sch">›</span></button>
+      <button class="srow" id="stReset"><span class="sic" style="background:#EF4444">🔄</span><b>Progresni qayta boshlash</b><span class="sval" id="stResetV"></span><span class="sch">›</span></button>
+      <button class="srow" id="stTheme"><span class="sic" style="background:#A855F7">🌙</span><b>Mavzu</b><span class="sval" id="stThemeV"></span><span class="sch">›</span></button>
+    </div>
+    <div class="ssec">Yordam</div>
+    <div class="sgrp">
+      <button class="srow" id="stFaq"><span class="sic" style="background:#0EA5E9">❓</span><b>Savol-javob</b><span class="sval" id="stFaqV"></span><span class="sch">›</span></button>
+      <button class="srow" id="stContact"><span class="sic" style="background:#16A34A">🎧</span><b>Biz bilan bog'lanish</b><span class="sval" id="stContactV"></span><span class="sch">›</span></button>
+    </div>
+    <p class="muted small" style="text-align:center;margin:6px 0 4px" id="stVer">PRAVA YANGI · test versiya</p>
   </section>
 
   <!-- ============ PRO ============ -->
@@ -547,7 +575,7 @@ function showTestNotice(){
 }
 function sheet(title, text, btns=[["Tushunarli",null]]){
   const m = document.createElement("div"); m.className="modal";
-  m.innerHTML = `<div class="sheet"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
+  m.innerHTML = `<div class="sheet"><h3>${esc(title)}</h3><p style="white-space:pre-line">${esc(text)}</p></div>`;
   btns.forEach(([label,fn],i)=>{ const b=document.createElement("button"); b.className="btn"+(i?" out":""); b.style.marginTop=i?"8px":"0"; b.textContent=label;
     b.onclick=()=>{ m.remove(); fn&&fn(); }; m.firstChild.append(b); });
   m.onclick = e => { if(e.target===m) m.remove(); };
@@ -869,6 +897,7 @@ function renderStats(){
   $("#logoutBtn").classList.toggle("hidden", inTG);
   $("#sDone").textContent = S.completed; $("#sBest").textContent = S.best+"%";
   $("#sWrong").textContent = S.wrong.length; $("#sFav").textContent = S.fav.length;
+  settingsVals();
   $("#practiceWrong").disabled = !S.wrong.length; $("#practiceFav").disabled = !S.fav.length;
   $("#practiceWrong").style.opacity = S.wrong.length?1:.5; $("#practiceFav").style.opacity = S.fav.length?1:.5;
   $("#history").innerHTML = S.hist.length
@@ -880,8 +909,74 @@ function renderStats(){
 }
 $("#practiceWrong").onclick = ()=> startCustom(QUESTIONS.filter(q=>S.wrong.includes(q.id)), "Xatolar");
 $("#practiceFav").onclick = ()=> startCustom(QUESTIONS.filter(q=>S.fav.includes(q.id)), "Sevimlilar");
-$("#resetBtn").onclick = ()=> sheet("Natijalar tozalansinmi?","Statistika, xato va sevimli savollar o'chiriladi.",[
-  ["Tozalash",()=>{ S={...S,completed:0,best:0,wrong:[],fav:[],hist:[]}; save(); renderStats(); toast("Tozalandi"); }],["Bekor qilish",null]]);
+$("#stReset").onclick = ()=> sheet("Progres qayta boshlansinmi?","Statistika, xato va sevimli savollar, va natijalar tarixi o'chiriladi. Buni qaytarib bo'lmaydi.",[
+  ["Qayta boshlash",()=>{ S={...S,completed:0,best:0,wrong:[],fav:[],hist:[]}; save(); renderStats(); toast("Tozalandi"); }],["Bekor qilish",null]]);
+/* ---------- Profil: sozlamalar ro'yxati ---------- */
+const SUPPORT_TG = "https://t.me/Pravayangibot";   // murojaat uchun Telegram havola
+const OFF_CACHE = "prava-offline-v1";
+function settingsVals(){
+  const th = S.theme==="dark" ? "Qorong'i" : S.theme==="light" ? "Yorug'" : "Avtomatik";
+  $("#stLangV").textContent = S.lang==="cyr" ? "Ўзбекча (кирилл)" : "O'zbekcha";
+  $("#stThemeV").textContent = th;
+  $("#stOffV").textContent = S.offline ? "Yoqilgan" : "O'chiq";
+  $("#stGroupV").textContent = isPro() ? "Qo'shilish" : "👑 PRO";
+}
+function choose(title, text, opts){ sheet(title, text, opts.map(([l,fn])=>[l,fn]).concat([["Bekor qilish",null]])); }
+$("#stPay").onclick = ()=>{ haptic();
+  const pays = S.pays || [];
+  if (!pays.length) return sheet("To'lovlar tarixi","Hozircha to'lovlar yo'q. To'lov tizimi hali ulanmagan — PRO obuna sotuvga chiqqach, har bir to'lov shu yerda sana va summasi bilan ko'rinadi.",[["👑 PRO tariflari",()=>go("pro")],["Yopish",null]]);
+  sheet("To'lovlar tarixi", pays.map(p=>`${new Date(p.d).toLocaleDateString("ru-RU")} — ${p.t} — ${p.s} so'm`).join("\n"));
+};
+$("#stGroup").onclick = ()=>{ haptic();
+  if (!isPro()) return sheet("👑 Yopiq guruh — PRO uchun","Yopiq guruhda video darslar, murakkab savollar tahlili va imtihon maslahatlari joylanadi. Guruhga faqat PRO obunachilar qo'shila oladi.",[["👑 PRO tariflarini ko'rish",()=>go("pro")],["Keyinroq",null]]);
+  if (!VIDEO_CHANNEL) return sheet("Yopiq guruh","Yopiq guruh havolasi tez orada shu yerda paydo bo'ladi.");
+  openTG(VIDEO_CHANNEL);
+};
+$("#stLang").onclick = ()=>{ haptic(); choose("Ilova tili","Yozuvni tanlang:",[
+  ["O'zbekcha (lotin)",()=>{ S.lang="lat"; save(); applyLang(); settingsVals(); }],
+  ["Ўзбекча (кирилл)",()=>{ S.lang="cyr"; save(); applyLang(); settingsVals(); }]]); };
+$("#stNews").onclick = ()=>{ haptic(); sheet("Yangiliklar arxivi","Ilovadagi yangiliklar va e'lonlar shu yerda saqlanadi. Hozircha yangilik yo'q — yangi savollar va bo'limlar qo'shilganda shu yerda yozamiz."); };
+$("#stTheme").onclick = ()=>{ haptic(); choose("Mavzu","Ilova ko'rinishini tanlang:",[
+  ["☀️ Yorug'",()=>{ S.theme="light"; save(); applyTheme(); settingsVals(); }],
+  ["🌙 Qorong'i",()=>{ S.theme="dark"; save(); applyTheme(); settingsVals(); }],
+  ["📱 Avtomatik (telefon bo'yicha)",()=>{ S.theme="auto"; save(); applyTheme(); settingsVals(); }]]); };
+$("#stDev").onclick = ()=>{ haptic();
+  const ua = navigator.userAgent, os = /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" : /Mac/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "Noma'lum";
+  const where = inTG ? "Telegram"+(tg.platform ? " ("+tg.platform+")" : "") : "Brauzer";
+  sheet("Faol qurilmalar", `Hozirgi qurilma: ${os} · ${where}\n\n`+(cloudOK
+    ? "Natijalaringiz Telegram hisobingizda saqlanadi: shu hisob bilan kirgan har qanday qurilmada bir xil ko'rinadi."
+    : "Natijalar faqat shu qurilmada saqlanmoqda. Telegram orqali kirsangiz, barcha qurilmalarda bir xil bo'ladi."));
+};
+async function offlineOn(){
+  if (!("serviceWorker" in navigator) || !window.caches) return sheet("Oflayn rejim","Bu qurilma yoki Telegram versiyasi oflayn rejimni qo'llamaydi.");
+  toast("⬇️ Yuklab olinmoqda…");
+  try{
+    await navigator.serviceWorker.register("sw.js");
+    const c = await caches.open(OFF_CACHE);
+    const urls = ["./","index.html","questions.json","signs.json","belgilar.json","belgilar.webp?v=2"];
+    QUESTIONS.forEach(q=>{ if (q.image_url && !/^data:/.test(q.image_url)) urls.push(q.image_url); });
+    let ok = 0; for (const u of urls){ try{ const r = await fetch(u,{cache:"reload"}); if (r.ok){ await c.put(u, r); ok++; } }catch(e){} }
+    S.offline = true; save(); settingsVals(); notify("success");
+    sheet("Oflayn rejim yoqildi", `${ok} ta fayl yuklab olindi. Endi internet bo'lmasa ham testlar va yo'l belgilari ochiladi. Natijalar internet qaytganda saqlanadi.`);
+  }catch(e){ sheet("Oflayn rejim","Yuklab olib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring."); }
+}
+async function offlineOff(){
+  try{ await caches.delete(OFF_CACHE); const rs = await navigator.serviceWorker.getRegistrations(); for (const r of rs) await r.unregister(); }catch(e){}
+  S.offline = false; save(); settingsVals(); toast("Oflayn rejim o'chirildi");
+}
+$("#stOff").onclick = ()=>{ haptic(); S.offline
+  ? choose("Oflayn rejim","Oflayn rejim yoqilgan. O'chirilsa, yuklab olingan fayllar o'chiriladi.",[["O'chirish",offlineOff]])
+  : choose("Oflayn rejim","Savollar, rasmlar va yo'l belgilari telefoningizga yuklab olinadi (taxminan 3–4 MB). Shundan keyin internetsiz ham ishlaydi.",[["⬇️ Yuklab olish",offlineOn]]); };
+$("#stFaq").onclick = ()=>{ haptic(); const F = [
+  ["Savollar rasmiy imtihonga mosmi?","Savollar Yo'l harakati qoidalari asosida tuzilgan va doimiy to'ldirib borilmoqda."],
+  ["Natijalarim yo'qolmaydimi?","Telegram orqali kirsangiz, natijalar Telegram hisobingizda saqlanadi."],
+  ["Imtihonda nechta xato mumkin?","Har 10 ta savolga 1 ta xato. Undan oshsa imtihon to'xtatiladi."],
+  ["PRO obuna nima beradi?","Audio tahlil, video darslar, yopiq guruh va kengaytirilgan mashqlar. To'lov hali ulanmagan."],
+  ["Sertifikat rasmiy hujjatmi?","Yo'q. U faqat ilovadagi natijangizni ko'rsatadi."]];
+  const m = document.createElement("div"); m.className="modal";
+  m.innerHTML = `<div class="sheet bsheet"><h3>❓ Savol-javob</h3>${F.map(([q,a])=>`<details style="border-top:1px solid var(--line);padding:10px 0"><summary style="font-weight:700;cursor:pointer">${esc(q)}</summary><p class="muted" style="margin:8px 0 0">${esc(a)}</p></details>`).join("")}<button class="btn" style="margin-top:10px">Yopish</button></div>`;
+  m.onclick = e=>{ if (e.target===m) m.remove(); }; m.querySelector(".btn").onclick = ()=>m.remove(); document.body.append(m); };
+$("#stContact").onclick = ()=>{ haptic(); sheet("Biz bilan bog'lanish","Savol, taklif yoki xato topsangiz, botimizga yozing — albatta javob beramiz.",[["✉️ Telegram'da yozish",()=>openTG(SUPPORT_TG)],["Yopish",null]]); };
 $("#proBtn").onclick = ()=> sheet("Hozircha namoyish rejimi","Obuna hali sotuvga chiqmagan va bu tugma pul yechmaydi. Tariflar belgilangach, to'lov Telegram orqali qo'shiladi.");
 
 /* ---------- Test mexanikasi ---------- */

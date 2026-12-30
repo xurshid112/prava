@@ -203,6 +203,16 @@
   .crit .bar{height:7px;border-radius:9px;background:var(--card2);margin-top:6px;overflow:hidden}
   .crit .bar i{display:block;height:100%;border-radius:9px}
   .adv{display:flex;gap:10px;padding:8px 0;font-size:14px}
+  .bsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .bsum .mini{text-align:center;padding:11px 6px}
+  .bl{display:block;width:100%;text-align:left;font-family:inherit;color:inherit;cursor:pointer}
+  .bl .h{display:flex;align-items:center;gap:10px}.bl .h b{font-size:16px;flex:1}
+  .bl .n{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:800;font-size:17px;background:var(--soft);color:var(--soft-text);flex:none}
+  .bl .st{font-size:12px;font-weight:700;color:var(--muted)}
+  .bl .bbar{display:flex;height:8px;border-radius:9px;background:var(--card2);overflow:hidden;margin:11px 0 9px}
+  .bl .bbar i{display:block;height:100%}.bl .bbar .g{background:var(--green)}.bl .bbar .r{background:var(--red)}
+  .bl .c{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:var(--muted)}
+  .bl .c b{color:var(--text)}.bl .c .g b{color:var(--green)}.bl .c .r b{color:var(--red)}
   .tgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .tile{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:12px 4px 14px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--text);font-family:inherit;cursor:pointer;box-shadow:0 4px 14px -8px rgba(14,26,51,.25);overflow:hidden;transition:transform .12s}
   .tile:active{transform:scale(.96)}
@@ -346,6 +356,12 @@
     </div>
 
     <button class="realbtn" data-act="real"><span class="ri">🏁</span><span class="rt"><b>Real imtihon</b><small>20 savol · 25 daqiqa · haqiqiy imtihondek</small></span><span class="rgo">Boshlash ›</span></button>
+    <div class="rdy" data-go="tickets" style="margin-top:10px">
+      <div class="rdy-ic">🎫</div>
+      <div class="t"><b>Biletlar</b><small id="hBilTxt">20 tadan savol</small></div>
+      <span class="rdy-pct" id="hBil" data-notr>0/0</span>
+    </div>
+    <button class="btn y hidden" id="hCont" style="margin-top:10px"></button>
     <div class="sec2">Mashq qilish</div>
     <div class="grid g3">
       <button class="feat" data-act="exam"><span class="ic c2">🎓</span><b>Imtihon</b><small>20–300 ta savol</small></button>
@@ -382,6 +398,17 @@
   <section data-page="topics" class="hidden">
     <div class="phead"><div class="pi">📚</div><div><h2>Mavzular</h2><p>Mavzuni tanlang — faqat shu mavzu savollari beriladi</p></div></div>
     <div id="topicList"></div>
+  </section>
+
+  <section data-page="tickets" class="hidden">
+    <button class="back" data-go="home">← Orqaga</button>
+    <div class="phead"><div class="pi">🎫</div><div><h2>Biletlar</h2><p id="bilHead"></p></div></div>
+    <div class="bsum">
+      <div class="mini"><b id="bsAll">0</b><small>✏️ Ishlangan</small></div>
+      <div class="mini"><b id="bsOk" style="color:var(--green)">0</b><small>✅ To'g'ri</small></div>
+      <div class="mini"><b id="bsBad" style="color:var(--red)">0</b><small>❌ Xato</small></div>
+    </div>
+    <div id="ticketList"></div>
   </section>
 
   <section data-page="signs" class="hidden">
@@ -544,7 +571,7 @@
       <div class="pass hidden" id="rPass"></div>
     </div>
     <button class="btn out" id="rReview" style="margin-bottom:10px">Xatolarni qayta ishlash</button>
-    <button class="btn" data-go="home">Bosh sahifaga qaytish</button>
+    <button class="btn" data-go="home" id="rHome">Bosh sahifaga qaytish</button>
   </section>
 </div>
 
@@ -625,7 +652,7 @@ const EXAM_N = 20, EXAM_MIN = 25, EXAM_MAX_ERR = 2;
 /* ---------- Navigatsiya ---------- */
 let page = "home";
 function go(p){
-  if (page==="quiz" && p!=="quiz" && p!=="result" && Q && !Q.finished){
+  if (page==="quiz" && p!=="quiz" && p!=="result" && Q && !Q.finished && !Q.review){
     return sheet("Testdan chiqasizmi?", Q.ticket ? "Javoblaringiz saqlanadi — keyin shu joydan davom ettirasiz." : "Joriy natija saqlanmaydi.",[["Chiqish",()=>{ stopTimer(); clearTimeout(Q.auto); Q=null; go(p); }],["Davom etish",null]]);
   }
   page = p; window.scrollTo(0,0);
@@ -638,6 +665,7 @@ function go(p){
   if (p==="home") renderHome();
   if (p==="stats"||p==="profile") renderStats();
   if (p==="topics") renderTopics();
+  if (p==="tickets") renderTickets();
   if (p==="ready") renderReady();
   if (p==="avto") renderAvto();
   if (p==="videos") renderVideos();
@@ -777,31 +805,45 @@ function renderReady(){
   if (!adv.length) adv.push(["✅", "Barcha mezonlar bajarildi. Imtihonga yozilishingiz mumkin. Omad!"]);
   $("#rAdvice").innerHTML = adv.map(([i,t])=>`<div class="adv"><span>${i}</span><span>${t}</span></div>`).join("");
 }
+/* ---------- Biletlar: savollar bazadagi tartibda 20 tadan bo'linadi ----------
+   Javoblar S.bk[bilet] = "02-1…" ko'rinishida saqlanadi (raqam — tanlangan javob, "-" — ishlanmagan).
+   DIQQAT: yangi savol questions.json OXIRIGA qo'shilsin, aks holda biletlardagi natijalar siljib ketadi. */
+const BILET_N = 20;
+function ticketMap(){
+  const T = []; for (let i=0; i<QUESTIONS.length; i+=BILET_N) T.push(QUESTIONS.slice(i, i+BILET_N)); return T;
+}
+const bkGet = (n, len) => { const s = (S.bk||{})[n] || ""; return Array.from({length:len}, (_,k)=> /\d/.test(s[k]||"") ? +s[k] : null); };
+const bkSet = (n, ans, len) => { S.bk = S.bk || {}; S.bk[n] = Array.from({length:len}, (_,k)=> ans[k]==null ? "-" : ans[k]).join(""); };
+function ticketStat(list, n){
+  const a = bkGet(n, list.length); let done = 0, ok = 0;
+  list.forEach((q,k)=>{ if (a[k]!=null){ done++; if (a[k]===q.correct) ok++; } });
+  return {tot:list.length, done, ok, bad:done-ok};
+}
+function openTicket(n){
+  const list = ticketMap()[n-1], st = ticketStat(list, n);
+  const run = review => runQuiz(list, {title:`Bilet ${n}`, ticket:n, back:"tickets", review});
+  if (!st.done) return run(false);
+  if (st.done < st.tot) return sheet(`Bilet ${n} — chala qolgan`, `${st.done}/${st.tot} savol ishlangan: ${st.ok} to'g'ri, ${st.bad} xato. Qolgan joyidan davom ettirasizmi?`, [
+    ["Davom ettirish", ()=>run(false)],
+    ["Boshidan boshlash", ()=>{ delete S.bk[n]; save(); run(false); }], ["Yopish", null]]);
+  sheet(`Bilet ${n}`, `${st.tot} ta savoldan ${st.ok} tasi to'g'ri, ${st.bad} tasi xato.`, [
+    ["Qaytadan ishlash", ()=>{ delete S.bk[n]; save(); run(false); }],
+    ["Javoblarni ko'rish", ()=>run(true)], ["Yopish", null]]);
+}
 function renderTickets(){
-  const T = {};
-  QUESTIONS.forEach(q => { const m = /^Bilet (\d+)$/.exec(q.topic); if (m) (T[m[1]] = T[m[1]] || []).push(q); });
-  const nums = Object.keys(T).map(Number).sort((a,b)=>a-b);
-  const tp = S.tp || {}, tr = S.tr || {};
-  let nDone = 0, nProg = 0;
-  $("#ticketList").innerHTML = nums.length ? nums.map(n=>{
-    const tot = T[n].length, sv = tp[n], r = tr[n];
-    const answered = sv ? sv.filter(x=>x!=null).length : 0;
-    let cls = "", lab = `${tot} savol`, bar = "";
-    if (answered){ cls = "prog"; lab = `✎ ${answered}/${tot}`; bar = `<span class="pb" style="width:${Math.round(answered*100/tot)}%"></span>`; nProg++; }
-    else if (r){ nDone++; if (r.s===r.t){ cls = "ok"; lab = `✓ ${r.s}/${r.t}`; } else { cls = "err"; lab = `${r.s}/${r.t}`; } }
-    else if ((S.doneT||[]).includes(n)){ cls = "ok"; lab = `✓ ${tot}/${tot}`; nDone++; }
-    return `<button class="tile ${cls}" data-t="${n}"><b>${n}</b><small>${lab}</small>${bar}</button>`; }).join("")
-    : '<p class="muted">Biletlar hali yo\'q.</p>';
-  $("#tsDone").textContent = nDone; $("#tsProg").textContent = nProg; $("#tsAll").textContent = nums.length;
-  $("#tsBar").style.width = nums.length ? Math.round(nDone*100/nums.length)+"%" : "0";
-  $$("#ticketList [data-t]").forEach(el=>el.onclick=()=>{ haptic(); const n=+el.dataset.t; runQuiz(T[n], {title:`Bilet ${n}`, ticket:n}); });
+  const T = ticketMap(); let done = 0, ok = 0;
+  $("#ticketList").innerHTML = T.length ? T.map((list,i)=>{
+    const n = i+1, s = ticketStat(list, n); done += s.done; ok += s.ok;
+    const st = !s.done ? "Boshlanmagan" : s.done<s.tot ? "Davom etish ›" : s.bad ? "Tugallangan" : "🏆 Xatosiz";
+    return `<button class="card bl" data-t="${n}"><span class="h"><span class="n">${n}</span><b>Bilet ${n}</b><span class="st">${st}</span></span>
+      <span class="bbar"><i class="g" style="width:${s.ok*100/s.tot}%"></i><i class="r" style="width:${s.bad*100/s.tot}%"></i></span>
+      <span class="c"><span>Ishlangan: <b>${s.done}/${s.tot}</b></span><span class="g">To'g'ri: <b>${s.ok}</b></span><span class="r">Xato: <b>${s.bad}</b></span></span></button>`; }).join("")
+    : '<p class="muted">Savollar hali yo\'q.</p>';
+  $("#bilHead").textContent = `${T.length} ta bilet · ${QUESTIONS.length} ta savol`;
+  $("#bsAll").textContent = `${done}/${QUESTIONS.length}`; $("#bsOk").textContent = ok; $("#bsBad").textContent = done-ok;
+  $$("#ticketList [data-t]").forEach(el=>el.onclick=()=>{ haptic(); openTicket(+el.dataset.t); });
 }
 
-function ticketMap(){
-  const T = {};
-  QUESTIONS.forEach(q => { const m = /^Bilet (\d+)$/.exec(q.topic); if (m) (T[+m[1]] = T[+m[1]] || []).push(q); });
-  return T;
-}
 // Eng mantiqiy keyingi qadam: chala bilet → yechilmagan bilet → tezkor test
 function nextStep(){
   const r = readiness();
@@ -825,6 +867,14 @@ function renderHome(){
   $("#hWr").textContent = S.wrong.length;
   const ns = nextStep(); $("#hGo").textContent = ns.label; $("#hHead").textContent = ns.head;
   $("#wrongCnt").textContent = S.wrong.length ? `${S.wrong.length} ta savol` : "Hozircha xato yo'q";
+  const T = ticketMap(), st = T.map((l,i)=>ticketStat(l,i+1));
+  $("#hBil").textContent = `${st.filter(s=>s.done===s.tot).length}/${T.length}`;
+  const lb = S.lastB, ls = lb && st[lb-1], hc = $("#hCont"), chala = !!(ls && ls.done && ls.done<ls.tot);
+  hc.classList.toggle("hidden", !chala);
+  if (chala){ hc.textContent = `▶ Bilet ${lb} ni davom ettirish · ${ls.done}/${ls.tot}`;
+    hc.onclick = ()=>{ haptic(); runQuiz(T[lb-1], {title:`Bilet ${lb}`, ticket:lb, back:"tickets"}); }; }
+  const sum = k => st.reduce((a,s)=>a+s[k],0);
+  $("#hBilTxt").textContent = sum("done") ? `${sum("done")} ta ishlangan · ${sum("ok")} to'g'ri · ${sum("bad")} xato` : `${BILET_N} tadan savol · natijasi saqlanadi`;
   renderReadyCard();
 }
 
@@ -925,8 +975,8 @@ function renderStats(){
 }
 $("#practiceWrong").onclick = ()=> startCustom(QUESTIONS.filter(q=>S.wrong.includes(q.id)), "Xatolar");
 $("#practiceFav").onclick = ()=> startCustom(QUESTIONS.filter(q=>S.fav.includes(q.id)), "Sevimlilar");
-$("#stReset").onclick = ()=> sheet("Progres qayta boshlansinmi?","Statistika, xato va sevimli savollar, va natijalar tarixi o'chiriladi. Buni qaytarib bo'lmaydi.",[
-  ["Qayta boshlash",()=>{ S={...S,completed:0,best:0,wrong:[],fav:[],hist:[]}; save(); renderStats(); toast("Tozalandi"); }],["Bekor qilish",null]]);
+$("#stReset").onclick = ()=> sheet("Progres qayta boshlansinmi?","Statistika, xato va sevimli savollar, biletlar va natijalar tarixi o'chiriladi. Buni qaytarib bo'lmaydi.",[
+  ["Qayta boshlash",()=>{ S={...S,completed:0,best:0,wrong:[],fav:[],hist:[],bk:{},lastB:0}; save(); renderStats(); toast("Tozalandi"); }],["Bekor qilish",null]]);
 /* ---------- Profil: sozlamalar ro'yxati ---------- */
 const SUPPORT_TG = "https://t.me/Pravayangibot";   // murojaat uchun Telegram havola
 const OFF_CACHE = "prava-offline-v1";
@@ -1030,9 +1080,10 @@ function startCustom(list, name){
   runQuiz(shuffle(list), {title:name, practice:true});
 }
 function runQuiz(list, opt){
+  if (opt.ticket && !opt.review){ S.lastB = opt.ticket; save(); }
   Q = {list, i:0, score:0, sel:null, checked:false, wrongNow:[], finished:false, ...opt};
-  const sv = opt.ticket && S.tp && S.tp[opt.ticket];
-  if (sv && sv.length===list.length && sv.some(x=>x!=null)){
+  const sv = opt.ticket && bkGet(opt.ticket, list.length);
+  if (sv && sv.some(x=>x!=null)){
     Q.ans = sv.slice(); Q.res = [];
     list.forEach((q,k)=>{ const a=Q.ans[k]; if(a==null) return; const ok=a===q.correct; Q.res[k]=ok?"ok":"bad"; if(ok) Q.score++; else Q.wrongNow.push(q.id); });
     const f = Q.ans.findIndex(x=>x==null); Q.i = f<0 ? 0 : f;
@@ -1092,13 +1143,13 @@ function paintQ(){
   showTahlilBtn(q);
   const allDone = Q.list.every((_,k)=>Q.ans[k]!=null);
   $("#qBtn").disabled = false;
-  $("#qBtn").textContent = (allDone || Q.forceEnd) ? "Natijani ko'rish" : "Keyingi savol";
+  $("#qBtn").textContent = Q.review ? (Q.i<Q.list.length-1 ? "Keyingi savol" : "Biletlarga qaytish") : (allDone || Q.forceEnd) ? "Natijani ko'rish" : "Keyingi savol";
 }
 // Javobni tekshirish va keyingi savolga avtomatik o'tish
 function checkQ(){
   const q = Q.list[Q.i], ok = Q.sel === q.correct;
   Q.ans[Q.i] = Q.sel;
-  if (Q.ticket){ S.tp = S.tp || {}; S.tp[Q.ticket] = Q.list.map((_,k)=>Q.ans[k]==null ? null : Q.ans[k]); }
+  if (Q.ticket) bkSet(Q.ticket, Q.ans, Q.list.length);
   Q.res[Q.i] = ok ? "ok" : "bad";
   $$("#qNums .qn")[Q.i].classList.add(ok ? "ok" : "bad");
   if (ok){ Q.score++; notify("success"); if (Q.practice) S.wrong = S.wrong.filter(x=>x!==q.id); }
@@ -1112,6 +1163,7 @@ function checkQ(){
 function nextQ(){
   if (page!=="quiz" || !Q || Q.finished) return;
   clearTimeout(Q.auto);
+  if (Q.review){ if (Q.i<Q.list.length-1){ Q.i++; return renderQ(); } return go("tickets"); }
   if (Q.forceEnd) return finish();
   const n = Q.list.length;
   for (let s=1; s<=n; s++){ const k=(Q.i+s)%n; if (Q.ans[k]==null){ Q.i=k; return renderQ(); } }
@@ -1418,11 +1470,6 @@ function finish(){
     S.completed++; S.best = Math.max(S.best, pct);
     S.hist.push({d:Date.now(), p:pct, e:!!Q.exam});
   }
-  if (Q.ticket){
-    if (S.tp) delete S.tp[Q.ticket];
-    S.tr = S.tr || {}; S.tr[Q.ticket] = {s:Q.score, t:total};
-    if (Q.score===total) S.doneT = [...new Set([...(S.doneT||[]), Q.ticket])];
-  }
   save();
   $("#rScore").textContent = Q.forceEnd
     ? `${(Q.ans||[]).filter(x=>x!=null).length} ta savoldan ${Q.wrongNow.length} ta xato — imtihon to'xtatildi`
@@ -1436,6 +1483,7 @@ function finish(){
     pass.textContent = ok ? "Imtihondan o'tdingiz" : "Imtihondan o'tmadingiz";
     pass.style.background = ok ? "var(--greenbg)" : "var(--redbg)"; pass.style.color = ok ? "var(--green)" : "var(--red)";
   } else pass.classList.add("hidden");
+  $("#rHome").dataset.go = Q.ticket ? "tickets" : "home"; $("#rHome").textContent = Q.ticket ? "Biletlarga qaytish" : "Bosh sahifaga qaytish";
   $("#rReview").classList.toggle("hidden", !Q.wrongNow.length || !!Q.noTrack);
   const wrongList = Q.wrongNow.slice();
   $("#rReview").onclick = ()=> startCustom(QUESTIONS.filter(q=>wrongList.includes(q.id)), "Xatolar");
@@ -1449,6 +1497,7 @@ async function boot(){
   // Rasmli savollar vaqtincha yashirilgan (qaytarish uchun SHOW_IMAGE_Q = true qiling)
   if (!SHOW_IMAGE_Q) QUESTIONS = QUESTIONS.filter(q => !q.image && !q.image_svg);
   try{ const raw = await store.get(); if (raw) S = {...S, ...JSON.parse(raw)}; }catch(e){}
+  delete S.tp; delete S.tr; delete S.doneT;   // eski biletlar bazasidan qolgan yozuvlar
   applyTheme();
   const ids = new Set(QUESTIONS.map(q=>q.id));
   S.wrong = S.wrong.filter(id=>ids.has(id)); S.fav = S.fav.filter(id=>ids.has(id));

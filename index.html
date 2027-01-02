@@ -361,6 +361,10 @@
       <div class="t"><b>Biletlar</b><small id="hBilTxt">20 tadan savol</small></div>
       <span class="rdy-pct" id="hBil" data-notr>0/0</span>
     </div>
+    <div class="grid" style="gap:10px;margin-top:10px">
+      <button class="feat" data-sec="r"><span class="ic c4">🖼️</span><b>Rasmli savollar</b><small id="hSecR"></small></button>
+      <button class="feat" data-sec="y"><span class="ic c3">📄</span><b>Yozma savollar</b><small id="hSecY"></small></button>
+    </div>
     <button class="btn y hidden" id="hCont" style="margin-top:10px"></button>
     <div class="sec2">Mashq qilish</div>
     <div class="grid g3">
@@ -409,6 +413,17 @@
       <div class="mini"><b id="bsBad" style="color:var(--red)">0</b><small>❌ Xato</small></div>
     </div>
     <div id="ticketList"></div>
+  </section>
+
+  <section data-page="sec" class="hidden">
+    <button class="back" data-go="home">← Orqaga</button>
+    <div class="phead"><div class="pi" id="secIc"></div><div><h2 id="secName"></h2><p id="secHead"></p></div></div>
+    <div class="bsum">
+      <div class="mini"><b id="ssAll">0</b><small>✏️ Ishlangan</small></div>
+      <div class="mini"><b id="ssOk" style="color:var(--green)">0</b><small>✅ To'g'ri</small></div>
+      <div class="mini"><b id="ssBad" style="color:var(--red)">0</b><small>❌ Xato</small></div>
+    </div>
+    <div id="secList"></div>
   </section>
 
   <section data-page="signs" class="hidden">
@@ -637,6 +652,12 @@ const store = {
   }
 };
 let S = {completed:0, best:0, wrong:[], fav:[], hist:[], theme:"auto"};
+// Rasmli/yozma bo'limlar javoblari alohida yozuvda: satrdagi o'rin = savol id'si, belgi = tanlangan javob
+const SKEY = "prava_sec_v1"; let SEC = "";
+const secStore = {
+  get(){ return new Promise(res=>{ if (cloudOK) tg.CloudStorage.getItem(SKEY,(err,v)=>res(err?"":v||"")); else { try{ res(localStorage.getItem(SKEY)||"") }catch(e){ res("") } } }); },
+  set(){ if (cloudOK) tg.CloudStorage.setItem(SKEY, SEC, ()=>{}); else { try{ localStorage.setItem(SKEY, SEC) }catch(e){} } }
+};
 function save(){ S.hist = S.hist.slice(-15); store.set(JSON.stringify(S)); }
 
 /* ---------- Ma'lumotlar ---------- */
@@ -653,7 +674,7 @@ const EXAM_N = 20, EXAM_MIN = 25, EXAM_MAX_ERR = 2;
 let page = "home";
 function go(p){
   if (page==="quiz" && p!=="quiz" && p!=="result" && Q && !Q.finished && !Q.review){
-    return sheet("Testdan chiqasizmi?", Q.ticket ? "Javoblaringiz saqlanadi — keyin shu joydan davom ettirasiz." : "Joriy natija saqlanmaydi.",[["Chiqish",()=>{ stopTimer(); clearTimeout(Q.auto); Q=null; go(p); }],["Davom etish",null]]);
+    return sheet("Testdan chiqasizmi?", Q.ticket||Q.sec ? "Javoblaringiz saqlanadi — keyin shu joydan davom ettirasiz." : "Joriy natija saqlanmaydi.",[["Chiqish",()=>{ stopTimer(); clearTimeout(Q.auto); Q=null; go(p); }],["Davom etish",null]]);
   }
   page = p; window.scrollTo(0,0);
   $$("[data-page]").forEach(s=>s.classList.toggle("hidden", s.dataset.page!==p));
@@ -666,6 +687,7 @@ function go(p){
   if (p==="stats"||p==="profile") renderStats();
   if (p==="topics") renderTopics();
   if (p==="tickets") renderTickets();
+  if (p==="sec") renderSec();
   if (p==="ready") renderReady();
   if (p==="avto") renderAvto();
   if (p==="videos") renderVideos();
@@ -675,6 +697,7 @@ function go(p){
 }
 document.addEventListener("click", e=>{
   const g = e.target.closest("[data-go]"); if (g){ haptic(); go(g.dataset.go); return; }
+  const sc = e.target.closest("[data-sec]"); if (sc){ haptic(); secT = sc.dataset.sec; go("sec"); return; }
   const o = e.target.closest("[data-open]"); if (o){ haptic(); go(o.dataset.open); return; }
   const a = e.target.closest("[data-act]"); if (a){ haptic();
     if (a.dataset.act==="exam") startExam();
@@ -857,6 +880,42 @@ function renderTickets(){
   $$("#ticketList [data-t]").forEach(el=>el.onclick=()=>{ haptic(); openTicket(+el.dataset.t); });
 }
 
+/* ---------- Rasmli va yozma savollar bo'limlari: 20 tadan qismlar ----------
+   Javob savol id'si bo'yicha saqlanadi, shuning uchun savollar tartibi o'zgarsa ham natija yo'qolmaydi. */
+const SECS = {r:{name:"Rasmli savollar", ic:"🖼️", f:q=>!!q.image_url}, y:{name:"Yozma savollar", ic:"📄", f:q=>!q.image_url}};
+let secT = "r";
+function secMap(t){ const L = QUESTIONS.filter(SECS[t].f), T = []; for (let i=0; i<L.length; i+=BILET_N) T.push(L.slice(i, i+BILET_N)); return T; }
+const secGet = list => list.map(q=>{ const c = SEC[q.id]||""; return /\d/.test(c) ? +c : null; });
+function secSet(ids, v){ const a = SEC.split(""); ids.forEach(id=>{ while (a.length<=id) a.push("-"); a[id] = v==null ? "-" : String(v); }); SEC = a.join(""); secStore.set(); }
+function secStat(list){
+  const a = secGet(list); let done = 0, ok = 0;
+  list.forEach((q,k)=>{ if (a[k]!=null){ done++; if (a[k]===q.correct) ok++; } });
+  return {tot:list.length, done, ok, bad:done-ok};
+}
+function openSec(t, n){
+  const list = secMap(t)[n-1], st = secStat(list), nm = `${SECS[t].name} · ${n}-qism`;
+  const run = review => runQuiz(list, {title:nm, sec:t, back:"sec", review}), again = ()=>{ secSet(list.map(q=>q.id), null); run(false); };
+  if (!st.done) return run(false);
+  if (st.done < st.tot) return sheet(`${n}-qism — chala qolgan`, `${st.done}/${st.tot} savol ishlangan: ${st.ok} to'g'ri, ${st.bad} xato. Qolgan joyidan davom ettirasizmi?`, [
+    ["Davom ettirish", ()=>run(false)], ["Boshidan boshlash", again], ["Yopish", null]]);
+  sheet(nm, `${st.tot} ta savoldan ${st.ok} tasi to'g'ri, ${st.bad} tasi xato.`, [
+    ["Qaytadan ishlash", again], ["Javoblarni ko'rish", ()=>run(true)], ["Yopish", null]]);
+}
+function renderSec(){
+  const T = secMap(secT); let done = 0, ok = 0, tot = 0;
+  $("#secIc").textContent = SECS[secT].ic; $("#secName").textContent = SECS[secT].name;
+  $("#secList").innerHTML = T.length ? T.map((list,i)=>{
+    const n = i+1, s = secStat(list); done += s.done; ok += s.ok; tot += s.tot;
+    const st = !s.done ? "Boshlanmagan" : s.done<s.tot ? "Davom etish ›" : s.bad ? "Tugallangan" : "🏆 Xatosiz";
+    return `<button class="card bl" data-t="${n}"><span class="h"><span class="n">${n}</span><b>${n}-qism</b><span class="st">${st}</span></span>
+      <span class="bbar"><i class="g" style="width:${s.ok*100/s.tot}%"></i><i class="r" style="width:${s.bad*100/s.tot}%"></i></span>
+      <span class="c"><span>Ishlangan: <b>${s.done}/${s.tot}</b></span><span class="g">To'g'ri: <b>${s.ok}</b></span><span class="r">Xato: <b>${s.bad}</b></span></span></button>`; }).join("")
+    : '<p class="muted">Savollar hali yo\'q.</p>';
+  $("#secHead").textContent = `${T.length} ta qism · ${tot} ta savol`;
+  $("#ssAll").textContent = `${done}/${tot}`; $("#ssOk").textContent = ok; $("#ssBad").textContent = done-ok;
+  $$("#secList [data-t]").forEach(el=>el.onclick=()=>{ haptic(); openSec(secT, +el.dataset.t); });
+}
+
 // Eng mantiqiy keyingi qadam: chala bilet → yechilmagan bilet → tezkor test
 function nextStep(){
   const r = readiness();
@@ -888,6 +947,7 @@ function renderHome(){
     hc.onclick = ()=>{ haptic(); runQuiz(T[lb-1], {title:`Bilet ${lb}`, ticket:lb, back:"tickets"}); }; }
   const sum = k => st.reduce((a,s)=>a+s[k],0);
   $("#hBilTxt").textContent = sum("done") ? `${sum("done")} ta ishlangan · ${sum("ok")} to'g'ri · ${sum("bad")} xato` : `${BILET_N} tadan savol · natijasi saqlanadi`;
+  for (const [t,el] of [["r","#hSecR"],["y","#hSecY"]]){ const x = secStat(QUESTIONS.filter(SECS[t].f)); $(el).textContent = x.done ? `${x.done}/${x.tot} ishlangan` : `${x.tot} ta savol`; }
   renderReadyCard();
 }
 
@@ -989,7 +1049,7 @@ function renderStats(){
 $("#practiceWrong").onclick = ()=> startCustom(QUESTIONS.filter(q=>S.wrong.includes(q.id)), "Xatolar");
 $("#practiceFav").onclick = ()=> startCustom(QUESTIONS.filter(q=>S.fav.includes(q.id)), "Sevimlilar");
 $("#stReset").onclick = ()=> sheet("Progres qayta boshlansinmi?","Statistika, xato va sevimli savollar, biletlar va natijalar tarixi o'chiriladi. Buni qaytarib bo'lmaydi.",[
-  ["Qayta boshlash",()=>{ S={...S,completed:0,best:0,wrong:[],fav:[],hist:[],bk:{},lastB:0}; save(); renderStats(); toast("Tozalandi"); }],["Bekor qilish",null]]);
+  ["Qayta boshlash",()=>{ S={...S,completed:0,best:0,wrong:[],fav:[],hist:[],bk:{},lastB:0}; SEC=""; secStore.set(); save(); renderStats(); toast("Tozalandi"); }],["Bekor qilish",null]]);
 /* ---------- Profil: sozlamalar ro'yxati ---------- */
 const SUPPORT_TG = "https://t.me/Pravayangibot";   // murojaat uchun Telegram havola
 const OFF_CACHE = "prava-offline-v1";
@@ -1095,7 +1155,7 @@ function startCustom(list, name){
 function runQuiz(list, opt){
   if (opt.ticket && !opt.review){ S.lastB = opt.ticket; save(); }
   Q = {list, i:0, score:0, sel:null, checked:false, wrongNow:[], finished:false, ...opt};
-  const sv = opt.ticket && bkGet(opt.ticket, list.length);
+  const sv = opt.sec ? secGet(list) : opt.ticket && bkGet(opt.ticket, list.length);
   if (sv && sv.some(x=>x!=null)){
     Q.ans = sv.slice(); Q.res = [];
     list.forEach((q,k)=>{ const a=Q.ans[k]; if(a==null) return; const ok=a===q.correct; Q.res[k]=ok?"ok":"bad"; if(ok) Q.score++; else Q.wrongNow.push(q.id); });
@@ -1156,13 +1216,14 @@ function paintQ(){
   showTahlilBtn(q);
   const allDone = Q.list.every((_,k)=>Q.ans[k]!=null);
   $("#qBtn").disabled = false;
-  $("#qBtn").textContent = Q.review ? (Q.i<Q.list.length-1 ? "Keyingi savol" : "Biletlarga qaytish") : (allDone || Q.forceEnd) ? "Natijani ko'rish" : "Keyingi savol";
+  $("#qBtn").textContent = Q.review ? (Q.i<Q.list.length-1 ? "Keyingi savol" : Q.sec ? "Bo'limga qaytish" : "Biletlarga qaytish") : (allDone || Q.forceEnd) ? "Natijani ko'rish" : "Keyingi savol";
 }
 // Javobni tekshirish va keyingi savolga avtomatik o'tish
 function checkQ(){
   const q = Q.list[Q.i], ok = Q.sel === q.correct;
   Q.ans[Q.i] = Q.sel;
   if (Q.ticket) bkSet(Q.ticket, Q.ans, Q.list.length);
+  if (Q.sec) secSet([q.id], Q.sel);
   Q.res[Q.i] = ok ? "ok" : "bad";
   $$("#qNums .qn")[Q.i].classList.add(ok ? "ok" : "bad");
   if (ok){ Q.score++; notify("success"); if (Q.practice) S.wrong = S.wrong.filter(x=>x!==q.id); }
@@ -1176,7 +1237,7 @@ function checkQ(){
 function nextQ(){
   if (page!=="quiz" || !Q || Q.finished) return;
   clearTimeout(Q.auto);
-  if (Q.review){ if (Q.i<Q.list.length-1){ Q.i++; return renderQ(); } return go("tickets"); }
+  if (Q.review){ if (Q.i<Q.list.length-1){ Q.i++; return renderQ(); } return go(Q.back||"tickets"); }
   if (Q.forceEnd) return finish();
   const n = Q.list.length;
   for (let s=1; s<=n; s++){ const k=(Q.i+s)%n; if (Q.ans[k]==null){ Q.i=k; return renderQ(); } }
@@ -1496,7 +1557,7 @@ function finish(){
     pass.textContent = ok ? "Imtihondan o'tdingiz" : "Imtihondan o'tmadingiz";
     pass.style.background = ok ? "var(--greenbg)" : "var(--redbg)"; pass.style.color = ok ? "var(--green)" : "var(--red)";
   } else pass.classList.add("hidden");
-  $("#rHome").dataset.go = Q.ticket ? "tickets" : "home"; $("#rHome").textContent = Q.ticket ? "Biletlarga qaytish" : "Bosh sahifaga qaytish";
+  $("#rHome").dataset.go = Q.sec ? "sec" : Q.ticket ? "tickets" : "home"; $("#rHome").textContent = Q.sec ? "Bo'limga qaytish" : Q.ticket ? "Biletlarga qaytish" : "Bosh sahifaga qaytish";
   $("#rReview").classList.toggle("hidden", !Q.wrongNow.length || !!Q.noTrack);
   const wrongList = Q.wrongNow.slice();
   $("#rReview").onclick = ()=> startCustom(QUESTIONS.filter(q=>wrongList.includes(q.id)), "Xatolar");
@@ -1510,6 +1571,7 @@ async function boot(){
   // Rasmli savollar vaqtincha yashirilgan (qaytarish uchun SHOW_IMAGE_Q = true qiling)
   if (!SHOW_IMAGE_Q) QUESTIONS = QUESTIONS.filter(q => !q.image && !q.image_svg);
   try{ const raw = await store.get(); if (raw) S = {...S, ...JSON.parse(raw)}; }catch(e){}
+  try{ SEC = await secStore.get(); }catch(e){}
   delete S.tp; delete S.tr; delete S.doneT;   // eski biletlar bazasidan qolgan yozuvlar
   const moved = migrateBk();
   applyTheme();
